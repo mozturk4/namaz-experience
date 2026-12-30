@@ -351,8 +351,8 @@ export const METIN = {
  "tekbir": {
   "tur": "tesbih",
   "ad": {
-   "tr": "İftitah tekbiri",
-   "en": "Opening takbir"
+   "tr": "Tekbir",
+   "en": "Takbir"
   },
   "ar": [
    "اللّٰهُ أَكْبَرُ"
@@ -598,6 +598,23 @@ export const METIN = {
   ],
   "tr": "Allah'ım! Yalnız sana kulluk eder, senin için namaz kılar, secde ederiz. Sana koşar, sana yaklaşmaya çalışırız. Rahmetini umar, azabından korkarız. Şüphesiz azabın inkâr edenlere ulaşacaktır.",
   "en": "O God, You alone we worship; to You we pray and prostrate; towards You we strive and hasten. We hope for Your mercy and fear Your punishment. Your punishment will surely reach those who deny."
+ },
+ "kelime": {
+  "tur": "dua",
+  "ad": {
+   "tr": "Kelime-i şehadet",
+   "en": "Testimony of faith"
+  },
+  "ar": [
+   "أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ",
+   "وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ"
+  ],
+  "ok": [
+   "Eşhedü en lâ ilâhe illallâh.",
+   "Ve eşhedü enne Muhammeden abdühû ve rasûlüh."
+  ],
+  "tr": "Şahitlik ederim ki Allah'tan başka ilah yoktur ve yine şahitlik ederim ki Muhammed O'nun kulu ve elçisidir.",
+  "en": "I bear witness that there is no god but God, and I bear witness that Muhammad is His servant and messenger."
  },
  "selam": {
   "tur": "tesbih",

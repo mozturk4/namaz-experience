@@ -24,3 +24,6 @@ SOFTWARE.
 
 Kur'an metni: quran-json 3.1.2, CC BY 4.0 (https://github.com/risan/quran-json)
 three.js: MIT
+
+Sesler: Piper TTS (https://github.com/OHF-Voice/piper1-gpl) ile uretildi. tr_* fahrettin (CC0), en_* ljspeech (kamu mali), ar_* kareem (model lisansi belirsiz). Tilavet degildir.
+Cocuk modelleri: Microsoft Rocketbox (MIT), basortusu, takke ve kiyafet dokulari uyarlandi.

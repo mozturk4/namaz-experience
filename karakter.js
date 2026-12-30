@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { modelYukle } from './model.js';
+import { POZAYAR } from './pozayar.js';
 
 self.createImageBitmap = undefined; // GLB içindeki dokular <img> ile yüklensin (güvenlik politikası blob fetch'ine izin vermeyebilir)
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -17,10 +18,12 @@ const basisQ = (dir, nrm) => { // dir -> x, nrm -> z (dikleştirilir)
 };
 
 export const AVATARLAR = {
-  erkek1: { cins: 'e', lum: { body: [.43, 1], head: [1, .13] }, ad: { tr: 'Uzun gömlek ve takke', en: 'Long shirt and cap' }, renk: { ana: '#e9e4d8', ikinci: '#cdbb93' }, ikinciAd: { tr: 'Takke', en: 'Cap' } },
-  erkek2: { cins: 'e', lum: { body: [.28, .0055], head: [1, 1] }, ad: { tr: 'Kazak ve pantolon', en: 'Sweater and trousers' }, renk: { ana: '#b9a78c', ikinci: '#2c2a28' }, ikinciAd: { tr: 'Pantolon', en: 'Trousers' } },
-  kadin1: { cins: 'k', lum: { body: [.062, 1], head: [1, .5], opacity: [1, .64] }, ad: { tr: 'Uzun tunik ve başörtüsü', en: 'Long tunic and headscarf' }, renk: { ana: '#5b6a5a', ikinci: '#ece6da' }, ikinciAd: { tr: 'Başörtüsü', en: 'Headscarf' } },
-  kadin2: { cins: 'k', lum: { body: [.0045, 1], head: [1, 1] }, ad: { tr: 'Ferace', en: 'Full-length robe' }, renk: { ana: '#3a3f52', ikinci: '#3a3f52' }, ikinciAd: null },
+  erkek1: { ten: '#a06b4d', cins: 'e', lum: { body: [.43, 1], head: [1, .13] }, ad: { tr: 'Uzun gömlek ve takke', en: 'Long shirt and cap' }, renk: { ana: '#e9e4d8', ikinci: '#cdbb93' }, ikinciAd: { tr: 'Takke', en: 'Cap' } },
+  erkek2: { ten: '#ce9a83', cins: 'e', lum: { body: [.28, .0055], head: [1, 1] }, ad: { tr: 'Kazak ve pantolon', en: 'Sweater and trousers' }, renk: { ana: '#b9a78c', ikinci: '#2c2a28' }, ikinciAd: { tr: 'Pantolon', en: 'Trousers' } },
+  kiz: { ten: '#cb8f68', cins: 'k', cocuk: 1, olcek: .69, lum: { body: [.063, 1], head: [1, .034] }, ad: { tr: 'Kız çocuk', en: 'Girl' }, renk: { ana: '#f08fb0', ikinci: '#fff3e6' }, ikinciAd: { tr: 'Başörtüsü', en: 'Headscarf' } },
+  oglan: { ten: '#cd9983', cins: 'e', cocuk: 1, olcek: .69, lum: { body: [.099, .139], head: [1, .66] }, ad: { tr: 'Erkek çocuk', en: 'Boy' }, renk: { ana: '#3fa7e0', ikinci: '#ffffff' }, ikinciAd: { tr: 'Takke', en: 'Cap' } },
+  kadin1: { ten: '#c5926f', cins: 'k', lum: { body: [.062, 1], head: [1, .5], opacity: [1, .64] }, ad: { tr: 'Uzun tunik ve başörtüsü', en: 'Long tunic and headscarf' }, renk: { ana: '#5b6a5a', ikinci: '#ece6da' }, ikinciAd: { tr: 'Başörtüsü', en: 'Headscarf' } },
+  kadin2: { ten: '#c28c67', cins: 'k', lum: { body: [.0045, 1], head: [1, 1] }, ad: { tr: 'Ferace', en: 'Full-length robe' }, renk: { ana: '#3a3f52', ikinci: '#3a3f52' }, ikinciAd: null },
 };
 
 const VP = { 'Bip01 Spine': 'Bip01 Pelvis', 'Bip01 L Thigh': 'Bip01 Pelvis', 'Bip01 R Thigh': 'Bip01 Pelvis', 'Bip01 L Clavicle': 'Bip01 Spine2', 'Bip01 R Clavicle': 'Bip01 Spine2' };
@@ -90,15 +93,55 @@ export function pozlar(kadin, d) {
   return P;
 }
 
+// ---------------------------------------------------------------- abdest duruşları (musluk: z=.50, y=1.12; alt musluk: z=.34, y=.46)
+export function abdestPozlar(P, d, kk) {
+  const H = d.hip, A = d.ankle, st = P.niyet, dur = { ...st, hip: [0, H * .985, -.05], pel: [13, 0, 0], sp: [5, 6, 6], nk: 8, hd: [14, 0, 0], goz: 24, cla: 0 };
+  const su = { an: 'model', p: [.045, 1.0, .345], f: [-.2, .05, 1], n: [-.3, 1, 0], pole: [1, -1, -.5], curl: 14, spread: 0, thumb: 4 }, yan = { ...su, p: [.12, 1.0, .33] };
+  const B = (p, f, n, x = {}) => ({ an: 'burun', p, f, n, pole: [1, -.8, .1], curl: 6, spread: 0, thumb: 4, ...x }), Y = (lh, rh, x = {}) => ({ ...dur, lh, rh, ...x });
+  P.abDur = { ...st, hd: [8, 0, 0], goz: 10 };
+  P.abSu = Y(su, su);
+  const el = z => ({ an: 'model', p: [.026, 1.0, .335 + z], f: [-.12, 0, 1], n: [-1, -.1, 0], pole: [1, -1, -.5], curl: 5, spread: 0, thumb: 10 });
+  P.abEl = Y(el(.035), el(-.03)); P.abEl2 = Y(el(-.03), el(.035));
+  const bas = { hd: [8, 0, 0], nk: 6, goz: 12 };
+  P.abAgiz = Y(yan, B([.13, -.115, .055], [-1, .3, -.12], [0, .4, -1], { curl: 24 }), bas);
+  P.abBurun = Y(yan, B([.105, -.105, .05], [-.8, .75, -.25], [-.1, .2, -1], { curl: 20 }), bas);
+  P.abBurunSol = Y(B([.10, -.11, .05], [-.75, .8, -.25], [-.1, .2, -1], { curl: 24 }), yan, bas);
+  P.abYuz = Y(B([.055, -.115, .035], [-.08, 1, -.12], [-.1, 0, -1]), B([.055, -.115, .035], [-.08, 1, -.12], [-.1, 0, -1]), bas); P.abYuz2 = Y(B([.062, -.20, .02], [-.12, 1, -.10], [-.2, 0, -1]), B([.062, -.20, .02], [-.12, 1, -.10], [-.2, 0, -1]), bas);
+  const kol = { an: 'model', p: [.10, 1.03, .36], f: [-.12, .02, 1], n: [-.2, 1, 0], pole: [1, -1, -.7], curl: 6, spread: 0, thumb: 4 }, ov = z => ({ an: 'kol', p: [.085, .055, z], f: [-1, -.12, .15], n: [0, -1, 0], pole: [1, -.3, -.6], curl: 26, spread: 0, thumb: 8 });
+  P.abKolSag = Y(ov(-.05), kol, { pel: [13, 6, 0] }); P.abKolSag2 = Y(ov(1.0), kol, { pel: [13, 10, 0] }); P.abKolSol = Y(kol, ov(-.05), { pel: [13, -6, 0] }); P.abKolSol2 = Y(kol, ov(1.0), { pel: [13, -10, 0] });
+  const tepe = kk * .5, b1 = B([.085, tepe * 1.25, -.02], [-.4, .42, -.95], [-.15, -1, -.5], { pole: [1, -.2, .2] }), b2 = B([.09, tepe * 1.42, -.10], [-.35, -.05, -1], [-.1, -1, .05], { pole: [1, -.1, .2] }); P.abBas = Y(b1, b1, { ...bas, cla: 10 }); P.abBas2 = Y(b2, b2, { ...bas, cla: 14 });
+  const ku = y => B([.125 * (kk > .24 ? 1.12 : 1), -.115 + y, -.075], [-.22, 1, -.2], [-1, 0, 0], { curl: 30, isaret: 1, pole: [1, -.6, .3] }); P.abKulak = Y(ku(0), ku(0), { ...bas, cla: 6 }); P.abKulak2 = Y(ku(.02), ku(.02), { ...bas, cla: 6 });
+  const en = x => B([.135 + x, -.05, -.13], [-.8, .05, -.75], [.35, .1, -1], { pole: [1, -.1, .5], curl: 8 }); P.abEnse = Y(en(0), en(0), { ...bas, cla: 8, hd: [16, 0, 0] }); P.abEnse2 = Y(en(.03), en(.03), { ...bas, cla: 8, hd: [16, 0, 0] });
+  const ayak = (sag, z) => { const s = sag ? -1 : 1, on = { ...st.l, p: [s * .085, A, .15], q: undefined, r: [0, s * 4, 0], pole: [s * .16, 0, 1] }, ar = { ...st.l, p: [-s * .12, A + .05, -.05], q: undefined, r: [28, -s * 6, 0], pole: [-s * .28, 0, 1] }; const e = (o, x) => ({ an: sag ? 'ayakR' : 'ayakL', duz: 1, p: [x, .075, .04 + z], f: [-Math.sign(x) * .22, -.62, .75], n: [-Math.sign(x), -.25, 0], pole: [Math.sign(x), .1, -.6], curl: 18, spread: 4, thumb: 6 }); return { ...dur, hip: [s * .01, H * .47, -.17], pel: [50, 0, 0], sp: [12, 12, 10], nk: -4, hd: [6, 0, 0], goz: 26, l: sag ? ar : on, r: sag ? on : ar, lh: e(0, .07), rh: e(0, -.075) }; };
+  P.abAyakSag = ayak(1, .05); P.abAyakSag2 = ayak(1, -.05); P.abAyakSol = ayak(0, .05); P.abAyakSol2 = ayak(0, -.05);
+  for (const k in P) if (k.startsWith('ab')) for (const y of ['l', 'r']) P[k][y] = { ...P[k][y], q: P[k][y].q || eul(...P[k][y].r) };
+}
+
 // Bir pozdan diğerine giderken geçilecek ara pozlar (doğru iniş/kalkış sırası: diz → el → alın)
 const dizli = p => ['otur', 'sehadet', 'selamSag', 'selamSol', 'secde', 'diz'].includes(p);
 export function ara(a, b) {
-  if (!dizli(a) && b === 'secde') return ['comel', 'diz'];
   if (!dizli(a) && dizli(b)) return ['comel', 'diz'];
-  if (a === 'secde' && !dizli(b)) return ['diz', 'comel'];
-  if (dizli(a) && !dizli(b)) return ['diz', 'comel'];
+  const cok = p => p.startsWith('abAyak'); if ((cok(a) && dizli(b)) || (dizli(a) && b.startsWith('ab'))) return [];
+  if (dizli(a) && !dizli(b)) return a === 'secde' ? ['diz', 'comel'] : ['diz', 'comel'];
   return [];
 }
+// parça süreleri (sn) ve uzuvların zaman pencereleri: g gövde, b baş, sol/sag eller, l/r bacaklar
+const SN = { abSu: .75, abEl: .5, abEl2: .5, abAgiz: .8, abBurun: .8, abBurunSol: .75, abYuz: .8, abYuz2: .85, abKolSag: .75, abKolSag2: 1.0, abKolSol: .75, abKolSol2: 1.0, abBas: 1.1, abBas2: 1.2, abKulak: 1.1, abKulak2: .5, abEnse: 1.1, abEnse2: .8, abAyakSag: .7, abAyakSag2: .7, abAyakSol: .7, abAyakSol2: .7, abDur: 1.1, ruku: 1.75, kavme: 1.6, tekbir: 1.45, kiyam: 1.35, otur: 1.55, sehadet: .6, selamSag: 1.6, selamSol: 2.3, niyet: 1.2, secde: 1.45, gez: .8 };
+const parcaSn = (a, b) => b === 'comel' ? (dizli(a) ? .95 : 1.0) : b === 'diz' ? (a === 'secde' ? 1.0 : a === 'comel' ? .8 : .85) : a === 'comel' ? 1.15 : a === 'diz' && b === 'secde' ? 1.2 : SN[b] || 1.2;
+function pencere(a, b) {
+  const w = { g: [0, .97], b: [0, .92], L: [.03, 1], R: [.03, 1], l: [0, .97], r: [0, .97] };
+  if (b === 'ruku') Object.assign(w, { g: [.05, 1], b: [0, .8], L: [.02, .94], R: [.05, .97], l: [.05, 1], r: [.05, 1] });
+  else if (a === 'ruku') Object.assign(w, { g: [0, .93], b: [.14, 1], L: [.04, 1], R: [.02, .98] });
+  else if (b === 'secde' && !dizli(a)) Object.assign(w, { g: [0, .97], b: [.12, 1], L: [0, .90], R: [.02, .92], l: [0, .95], r: [.035, 1] });
+  else if (b === 'secde') Object.assign(w, { g: [.05, .97], b: [.24, 1], L: [0, .74], R: [.03, .78], l: [.04, .96], r: [.04, .96] });
+  else if (a === 'secde' && dizli(b)) Object.assign(w, { b: [0, .74], g: [.05, .96], L: [.12, .97], R: [.15, 1], l: [.05, .9], r: [.05, .9] });
+  else if (dizli(a) && !dizli(b)) Object.assign(w, { b: [0, .92], g: [.03, .97], L: [.03, .97], R: [.05, 1], l: [.03, .96], r: [0, .92] });
+  else if (a === 'tekbir') Object.assign(w, { L: [0, .84], R: [.13, 1] });
+  else if (b === 'tekbir') Object.assign(w, { L: [0, .97], R: [.02, 1], b: [.05, .8] });
+  return w;
+}
+const yumusak = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); }; // en az sarsıntılı geçiş
+const OTURMA = { secde: .0022, otur: .006, kavme: .007, ruku: .005, kiyam: .003, tekbir: .003 }; // hareket sonunda küçük yerleşme
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const lA = (a, b, t) => a.map((x, i) => lerp(x, b[i], t));
@@ -108,11 +151,17 @@ export class Karakter {
   static loader = new GLTFLoader();
   static onbellek = {};
 
+  static al(id, ilerleme) { return Karakter.onbellek[id] ||= modelYukle(Karakter.loader, new URL('assets/' + id + '.gltf.json', document.baseURI).href, ilerleme).catch(e => { delete Karakter.onbellek[id]; throw e; }); }
+  // malzemeleri kurup dokuları kare kare ekran kartına yollar; eski karakter bu sırada ekranda kalır
+  async hazirla(id, g, r, cam, sahne) {
+    if (g._sicak) return; const l = []; g.scene.traverse(o => o.isSkinnedMesh && l.push(o)); const bek = () => new Promise(ok => requestAnimationFrame(ok)); const e = this.id, b = this.bilgi; for (const me of l) { this.id = id; this.bilgi = AVATARLAR[id]; this.malzeme(me); this.id = e; this.bilgi = b; }
+    for (const me of l) for (const k of ['map', 'normalMap', 'roughnessMap']) { const t = me.material[k]; if (t) { try { await t.image.decode?.(); } catch { } r.initTexture(t); await bek(); } } const gr = new THREE.Group(); l.forEach(m => m._ana = m.parent); try { if (r.compileAsync) await Promise.race([r.compileAsync(g.scene, cam, sahne), new Promise(o => setTimeout(o, 2500))]); } catch { } g._sicak = 1;
+  }
   async yukle(id, ilerleme) {
     const say = this.sira = (this.sira || 0) + 1;
-    const g = await (Karakter.onbellek[id] ||= modelYukle(Karakter.loader, new URL('assets/' + id + '.gltf.json', document.baseURI).href, ilerleme));
+    const g = await Karakter.al(id, ilerleme); if (this.isit && !g._sicak) await this.isit(id, g);
     if (say !== this.sira) return false;
-    this.id = id; this.bilgi = AVATARLAR[id]; this.kadin = this.bilgi.cins === 'k';
+    this.id = id; this.bilgi = AVATARLAR[id]; this.kadin = this.bilgi.cins === 'k'; this.cocuk = !!this.bilgi.cocuk; this.grup.scale.setScalar(this.bilgi.olcek || 1);
     this.grup.clear(); this.m = [];
     const sc = g.scene; sc.position.set(0, 0, 0); sc.updateMatrixWorld(true);
     let sk; sc.traverse(o => { if (o.isSkinnedMesh) { this.m.push(o); sk = o.skeleton; } });
@@ -137,18 +186,22 @@ export class Karakter {
     for (const b of sk.bones) { b.matrixAutoUpdate = false; b.matrixWorldAutoUpdate = false; }
     const r = this.R, p = n => r['Bip01 ' + n].p;
     this.d = { hip: p('L Thigh').y, thigh: p('L Thigh').distanceTo(p('L Calf')), calf: p('L Calf').distanceTo(p('L Foot')), ankle: p('L Foot').y, ankleZ: p('L Foot').z, boy: p('Head').y + .2 };
-    this.P = pozlar(this.kadin, this.d);
     // El tabanları
     this.el0 = {};
     for (const s of ['L', 'R']) {
       const f = p(s + ' Finger2').clone().sub(p(s + ' Hand')).normalize(), i = p(s + ' Finger1').clone().sub(p(s + ' Finger4')).normalize();
       const n = s === 'L' ? f.clone().cross(i) : i.clone().cross(f); this.el0[s] = basisQ(f, n).invert(); (this.el0n ||= {})[s] = { f, i, n: n.normalize() };
     }
+    if (g._P) this.P = g._P; else { this.P = g._P = pozlar(this.kadin, this.d); if (this.cocuk && !this.kadin) for (const e of [this.P.tekbir.lh]) { e.p = [.16, -.045, .075]; } this.yolKur(this.b, this.b); this.t = 1; this.uydur(); }
+    this.yolKur(this.b, this.b); this.t = 1;
     this.renk(this.renkler?.ana || this.bilgi.renk.ana, this.renkler?.ikinci || this.bilgi.renk.ikinci);
+    this.abdest(this.abd);
     this.guncelle(0);
     return true;
   }
 
+  // abdestte kolları sıva, ayakları çıplak göster
+  abdest(a) { this.abd = a; for (const n in this.uni) { const u = this.uni[n]; u.uAbd.value = a && n.startsWith('body') ? 1 : 0; ['L', 'R'].forEach((s, i) => { u.uE.value[i].copy(this.R['Bip01 ' + s + ' Forearm'].p); u.uW.value[i].copy(this.R['Bip01 ' + s + ' Hand'].p); }); } }
   malzeme(me) {
     const m = me.material; if (m._hazir) { m._u && (this.uni[m.name] = m._u); return; }
     m._hazir = 1; const nm = m.name.split('.')[0], L = this.bilgi.lum[nm] || [1, 1];
@@ -156,26 +209,34 @@ export class Karakter {
     for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = 8;
     if (m.normalScale) m.normalScale.setScalar(nm === 'body' ? 1.15 : .8);
     if (nm === 'opacity') { m.transparent = false; m.alphaTest = .42; m.side = THREE.DoubleSide; m.depthWrite = true; }
-    const u = m._u = { uAna: { value: new THREE.Color() }, uIki: { value: new THREE.Color() }, uLum: { value: new THREE.Vector2(...L) }, uBas: { value: 0 }, uKafa: { value: V(0, 9, 0) }, uKis: { value: nm === 'head' ? 1 : .55 }, uSis: { value: this.id === 'kadin1' ? .012 : 0 }, uMsk: { value: m.roughnessMap } };
+    const u = m._u = { uAna: { value: new THREE.Color() }, uIki: { value: new THREE.Color() }, uLum: { value: new THREE.Vector2(...L) }, uBas: { value: 0 }, uKafa: { value: V(0, 9, 0) }, uKis: { value: nm === 'head' ? 1 : .55 }, uSis: { value: this.id === 'kadin1' ? .012 : 0 }, uMsk: { value: m.roughnessMap }, uTen: { value: new THREE.Color(this.bilgi.ten) }, uAbd: { value: 0 }, uE: { value: [V(9, 9, 9), V(9, 9, 9)] }, uW: { value: [V(8, 9, 9), V(8, 9, 9)] } };
     this.uni[m.name] = u; m.name = nm;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMod; uniform float uSis; uniform sampler2D uMsk;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMod; varying vec2 vAb; varying vec3 vBd; uniform float uSis,uAbd; uniform vec3 uE[2],uW[2]; uniform sampler2D uMsk;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
- transformed += normal * uSis * step(.4, texture2D(uMsk, uv).b);`)
+ transformed += normal * uSis * step(.4, texture2D(uMsk, uv).b);
+ vAb = vec2(-9.,1.); vBd = position;
+ if(uAbd>.5){ // abdest: kollar dirsek üstüne sıvanır, ayaklar çıplak kalır
+   int i = distance(position,uE[0]) < distance(position,uE[1]) ? 0 : 1; vec3 ax=uW[i]-uE[i]; float t=dot(position-uE[i],ax)/dot(ax,ax); vec3 d=position-uE[i]-ax*t; float l=length(d);
+   if(t>-.62 && t<1.25 && l<.17 && abs(position.x)>.2){ vAb.x=t; float r=mix(.043,.027,clamp(t,0.,1.)); if(t>-.2 && (t<.9 || (t<1.22 && texture2D(uMsk, uv).r>.25))) transformed -= d*(1.-min(1.,r/max(l,.001))); else if(t<=-.2 && t>-.42) transformed += d/max(l,.001)*.007; }
+   vAb.y = position.y;
+ }`)
         .replace('#include <skinning_vertex>', `#include <skinning_vertex>
           { float yy=transformed.y; transformed.y = yy<.012 ? .012*exp((yy-.012)/.03) + .001*sin(transformed.x*90.) : yy; } vMod=transformed;`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vMod; uniform vec3 uAna,uIki,uKafa; uniform vec2 uLum; uniform float uBas,uKis;
+        varying vec3 vMod; varying vec2 vAb; varying vec3 vBd; uniform vec3 uTen; uniform float uAbd; float tenM=0.; uniform vec3 uAna,uIki,uKafa; uniform vec2 uLum; uniform float uBas,uKis;
         vec3 gMask;`)
         .replace('#include <map_fragment>', `
-          if(uBas>.5 && distance(vMod,uKafa)<.24) discard;
+          if(uBas>.5 && distance(vMod,uKafa)<.29) discard;
           #include <map_fragment>
           gMask = texture2D(roughnessMap, vMapUv).rgb;
           float lm=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
           vec3 c1=uAna*pow(clamp(lm/uLum.x,uLum.x<.02?.2:.05,1.8), uLum.x<.02?.35:.75), c2=uIki*pow(clamp(lm/uLum.y,uLum.y<.02?.25:.05,1.8), uLum.y<.02?.35:.75);
           diffuseColor.rgb=mix(diffuseColor.rgb,c1,gMask.r);
-          diffuseColor.rgb=mix(diffuseColor.rgb,c2,gMask.b);`)
+          diffuseColor.rgb=mix(diffuseColor.rgb,c2,gMask.b);
+          if(uAbd>.5){ tenM=max(smoothstep(-.17,-.15,vAb.x)*max(step(vAb.x,.93), step(vAb.x,1.24)*step(.02,gMask.r)), 1.-smoothstep(.088,.092,vAb.y)); float par=0.; if(vAb.y<.06 && vBd.z>.085){ float q=abs(fract((abs(vBd.x)-.012)/.0165)-.5); par=smoothstep(.40,.5,q)*smoothstep(.085,.115,vBd.z); } diffuseColor.rgb=mix(diffuseColor.rgb,uTen*(1.-.45*par),tenM); gMask*=1.-tenM; }`)
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(mix(normal,nonPerturbedNormal,tenM));')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = 0.;')
         .replace('#include <opaque_fragment>', `
           { // kumaşta kadife kenar ışığı, tende yumuşak ışık geçişi
@@ -194,34 +255,45 @@ export class Karakter {
   }
 
   // ---- hareket kuyruğu
-  sureleri = { comel: .8, diz: .75, secde: .95, ruku: 1.35, kavme: 1.3, tekbir: 1.15, kiyam: 1.05, otur: 1.1, sehadet: .5, selamSag: 1.25, selamSol: 1.9, niyet: 1.0 };
+  yolKur(a, b) { const K = [a, ...(a === b ? [] : ara(a, b)), b], S = K.slice(1).map((p, i) => a === b ? .01 : parcaSn(K[i], p) + (p.startsWith('abAyak') !== K[i].startsWith('abAyak') ? .9 : 0)), top = S.reduce((x, y) => x + y, 0); let z = 0; this.yol = { K, T: [0, ...S.map(x => (z += x) / top)], w: pencere(a, b), sn: top * (this.cocuk ? .92 : 1) }; this.a = a; this.b = b; this.t = 0; }
+  araPoz(a, b, t) { this.kuyruk = []; this.yolKur(a, b); this.t = t; }
   git(p, aninda) {
-    if (aninda) { this.a = this.b = p; this.t = 1; this.kuyruk = []; return; }
-    const son = this.kuyruk.length ? this.kuyruk[this.kuyruk.length - 1] : this.b;
-    if (son === p) return;
-    this.kuyruk.push(...ara(son, p), p);
+    if (aninda) { this.kuyruk = []; this.yolKur(p, p); this.t = 1; this.bit = 9; return; }
+    const son = this.kuyruk.length ? this.kuyruk[this.kuyruk.length - 1] : this.b; if (son === p) return; this.kuyruk.push(p); if (this.t >= 1) this.siradaki();
   }
+  siradaki() { if (this.kuyruk.length) this.yolKur(this.b, this.kuyruk.shift()); }
   get mesgul() { return this.t < 1 || this.kuyruk.length > 0; }
-
-  karisim(A, B, t) { // sayısal karışım; uzuv hedefleri iki ankrajda çözülüp harmanlanır
-    const L = (k, z = 0) => lerp(A[k] ?? z, B[k] ?? z, t);
-    const uz = (a, b) => ({ p: lA(a.p, b.p, t), q: a.q.clone().slerp(b.q, t), toe: lerp(a.toe, b.toe, t), pole: lA(a.pole, b.pole, t) });
-    return { hip: lA(A.hip, B.hip, t), pel: lA(A.pel, B.pel, t), sp: lA(A.sp, B.sp, t), nk: L('nk'), nky: L('nky'), hd: lA(A.hd, B.hd, t), goz: L('goz'), cla: L('cla'), l: uz(A.l, B.l), r: uz(A.r, B.r) };
+  // kanal zamanı -> [parça, u, zaman]
+  kanal(c) { const [a, b] = this.yol.w[c], t = this.t >= 1 ? 1 : yumusak((this.t - a) / (b - a)), T = this.yol.T; let i = 0; while (i < T.length - 2 && t > T[i + 1]) i++; return { i, u: (t - T[i]) / (T[i + 1] - T[i]), t }; }
+  // anahtar pozlar arasında kesintisiz eğri (Hermite)
+  egri(c, al) { const { i, u } = c, T = this.yol.T, n = T.length - 1, v = j => al(Math.max(0, Math.min(n, j))), a = v(i), b = v(i + 1), dt = T[i + 1] - T[i]; const dizi = Array.isArray(a), f = (a, b, p, q) => { if (n === 1) return a + (b - a) * u; const eg = (b - a) / dt; let m0 = i ? (b - p) / (T[i + 1] - T[i - 1]) : eg, m1 = i + 1 < n ? (q - a) / (T[i + 2] - T[i]) : eg; if (i && (b - a) * (a - p) <= 0) m0 *= .35; if (i + 1 < n && (q - b) * (b - a) <= 0) m1 *= .35; const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + m0 * dt * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + m1 * dt * (u3 - u2); }; if (!dizi) return f(a, b, v(i - 1), v(i + 2)); const p = v(i - 1), q = v(i + 2); return a.map((_, k) => f(a[k], b[k], p[k], q[k])); }
+  // gövde ölçülerine göre ince ayar: alın ve burun secdede yere değsin, rükûda sırt düz olsun
+  uydur() {
+    const Z = POZAYAR[this.id]; if (Z) { this.burun = V(...Z.bu); const S = this.P.secde; S.pel = [Z.sp, 0, 0]; S.hd = [Z.sh, 0, 0]; S.lh = S.rh = { ...S.lh, p: [S.lh.p[0], .034, Z.ez] }; if (Z.rp) this.P.ruku.pel = [Z.rp, 0, 0]; abdestPozlar(this.P, this.d, Z.kk); return; }
+    this.burun = V(0, 1.6, .1); const g = this.m.find(m => m.material.name.split('.')[0] === 'head').geometry.attributes.position, hb = this.R['Bip01 Head'].p; let bu = V(0, 0, -9), al = V(0, 0, -9), top = 0; const v = V(); for (let i = 0; i < g.count; i++) { v.fromBufferAttribute(g, i); if (Math.abs(v.x) < .03) { if (v.y > hb.y - .02 && v.z > bu.z && v.y < hb.y + .12) bu.copy(v); top = Math.max(top, v.y); } } const ly = bu.y + (top - bu.y) * .42; for (let i = 0; i < g.count; i++) { v.fromBufferAttribute(g, i); if (Math.abs(v.x) < .03 && Math.abs(v.y - ly) < .02 && v.z > al.z) al.copy(v); }
+    this.burun = bu.clone();
+    const yer = p => p.clone().sub(hb).applyQuaternion(this.kafaQ).add(this.pos['Bip01 Head']), olc = p => { this.git(p, 1); this.guncelle(0, 1); }; const S = this.P.secde;
+    for (let n = 0; n < 26; n++) { olc('secde'); const a = yer(al), b = yer(bu), en = Math.min(a.y, b.y); S.pel[0] += Math.max(-5, Math.min(5, (en - .010) * 90)); S.hd[0] += Math.max(-4, Math.min(4, (a.y - b.y - .004) * 90)); } S.pel[0] = Math.min(128, S.pel[0]);
+    olc('secde'); const z = yer(al).z; const e = { ...S.lh, p: [S.lh.p[0], .034, z - (this.kadin ? .05 : .075)] }; S.lh = S.rh = e;
+    if (!this.kadin) for (let n = 0; n < 18; n++) { olc('ruku'); const h = this.pos['Bip01 Pelvis'].y, o = this.pos['Bip01 Neck'].y; this.P.ruku.pel[0] += Math.max(-4, Math.min(4, (o - h - .015) * 70)); }
+    this.ayar = { bu: bu.toArray().map(x => +x.toFixed(4)), sp: +S.pel[0].toFixed(2), sh: +S.hd[0].toFixed(2), ez: +e.p[2].toFixed(3), rp: this.kadin ? 0 : +this.P.ruku.pel[0].toFixed(2), kk: +(top - bu.y).toFixed(3) }; abdestPozlar(this.P, this.d, this.ayar.kk);
   }
 
-  guncelle(dt) {
+  guncelle(dt, sabit) {
     if (!this.R) return;
     this.sayac += dt;
-    const h = dt * this.hiz;
-    if (this.t < 1) this.t = Math.min(1, this.t + h / ((this.sureleri[this.b] || 1) * (this.kadin ? 1.05 : 1)));
-    if (this.t >= 1 && this.kuyruk.length) { this.a = this.b; this.b = this.kuyruk.shift(); this.t = 0; }
-    const zincir = this.kuyruk.length > 0 && ['comel', 'diz'].includes(this.b), giris = ['comel', 'diz'].includes(this.a);
-    let t = this.t; // ara pozlarda durmadan ak
-    const s0 = giris ? 1 : 0, s1 = zincir || (['comel', 'diz'].includes(this.b)) ? 1 : 0, t2 = t * t, t3 = t2 * t;
-    t = (t3 - 2 * t2 + t) * s0 + (-2 * t3 + 3 * t2) + (t3 - t2) * s1;
-    const A = this.P[this.a], B = this.P[this.b], K = this.karisim(A, B, t);
+    const once = this.t; if (this.t < 1) { this.t = Math.min(1, this.t + dt * this.hiz / this.yol.sn); if (this.t >= 1) { this.bit = 0; if (this.kuyruk.length) this.siradaki(); } } else this.bit = (this.bit || 0) + dt;
+    const Y = this.yol.K.map(p => this.P[p]), cg = this.kanal('g'), cb = this.kanal('b'), al = (c, k, z) => this.egri(c, j => Y[j][k] ?? z);
+    const uz = (c, k) => ({ p: this.egri(c, j => Y[j][k].p), q: Y[c.i][k].q.clone().slerp(Y[c.i + 1][k].q, Math.min(1, Math.max(0, c.u))), toe: lerp(Y[c.i][k].toe, Y[c.i + 1][k].toe, c.u), pole: this.egri(c, j => Y[j][k].pole) });
+    const K = { hip: al(cg, 'hip'), pel: al(cg, 'pel'), sp: al(cg, 'sp'), cla: al(cg, 'cla', 0), nk: al(cb, 'nk', 0), nky: al(cb, 'nky', 0), hd: al(cb, 'hd'), goz: al(cb, 'goz', 0), l: uz(this.kanal('l'), 'l'), r: uz(this.kanal('r'), 'r') };
+    if (!sabit) { // canlılık: ağırlık aktarımı, yerleşme, ufak baş oynaması
+      const z = this.sayac, ay = Math.max(0, 1 - Math.abs(K.pel[0]) / 25) * (K.hip[1] > .6 ? 1 : .35) * (this.yuru ? 0 : 1), a = Math.sin(z * .47) + .5 * Math.sin(z * 1.13 + 1), c = Math.sin(z * .39 + 2) + .4 * Math.sin(z * .97); K.hip[0] += .0065 * a * ay; K.hip[2] += .004 * c * ay; K.pel[2] -= .45 * a * ay; K.pel[1] += .5 * c * ay; K.sp[0] += .35 * c * ay; K.hd[1] += .5 * Math.sin(z * .31 + .6) * ay; K.hd[2] += .3 * a * ay;
+      const o = OTURMA[this.b]; if (o && this.t >= 1 && this.bit < 1.6) { const e = Math.exp(-4.2 * this.bit) * Math.sin(this.bit * 9.5); K.hip[1] -= o * e; if (this.b !== 'secde') { K.sp[1] += o * 210 * e; K.hd[0] += o * 160 * e; } }
+      // çömelirken dizler ayrı ayrı yere iner: kalça hafifçe yana kayar
+      if (this.yol.K.length > 2 && this.t < 1) { const y = Math.sin(Math.PI * cg.t); K.hip[0] += .018 * y * y; K.pel[2] -= 2.2 * y * y; }
+    }
     const R = this.R, pos = {}, dq = {}, n = x => 'Bip01 ' + x, ps = x => R[n(x)].p;
-    const nf = Math.sin(this.sayac * 1.55), sal = Math.sin(this.sayac * .7);
+    const nf = sabit ? 0 : Math.sin(this.sayac * 1.55), sal = sabit ? 0 : Math.sin(this.sayac * .7);
     const fk = (b, q) => { const r = R[n(b)], pr = r.par; dq[n(b)] = q; pos[n(b)] = pr ? r.p.clone().sub(R[pr].p).applyQuaternion(dq[pr]).add(pos[pr]) : r.p.clone(); return q; };
 
     // gövde
@@ -247,15 +319,18 @@ export class Karakter {
     }
 
     // kollar
-    for (const s of ['L', 'R']) {
-      const sg = s === 'L' ? 1 : -1, ka = s === 'L' ? A.lh : A.rh, kb = s === 'L' ? B.lh : B.rh, fold = p => (s === 'R' && (p === 'kiyam'));
-      const cq = fk(s + ' Clavicle', s3q.clone().multiply(eul(0, 0, sg * K.cla)));
+    for (const s of Y.some(y => y.lh.an === 'kol') ? ['R', 'L'] : ['L', 'R']) {
+      const sg = s === 'L' ? 1 : -1, ch = this.kanal(s), hk = s === 'L' ? 'lh' : 'rh', ka = Y[ch.i][hk], kb = Y[ch.i + 1][hk], t = Math.min(1, Math.max(0, ch.u));
+      const cq = fk(s + ' Clavicle', s3q.clone().multiply(eul(0, 0, sg * (K.cla + nf * .5))));
       const S = ps(s + ' UpperArm').clone().sub(ps(s + ' Clavicle')).applyQuaternion(cq).add(pos[n(s + ' Clavicle')]);
       const coz = (h) => {
-        const p = V(h.p[0] * sg, h.p[1], h.p[2]), f = V(h.f[0] * sg, h.f[1], h.f[2]), nn = V(h.n[0] * sg, h.n[1], h.n[2]), po = V(h.pole[0] * sg, h.pole[1], h.pole[2]);
+        const sx = h.duz ? 1 : sg, p = V(h.p[0] * sx, h.p[1], h.p[2]), f = V(h.f[0] * sx, h.f[1], h.f[2]), nn = V(h.n[0] * sx, h.n[1], h.n[2]), po = V(h.pole[0] * sx, h.pole[1], h.pole[2]);
         let q = null, o = null;
         if (h.an === 'chest') { q = s3q; o = pos[n('Spine2')].clone(); }
         else if (h.an === 'headless') { q = s3q; o = ps('Head').clone().add(V(0, .055, 0)).sub(ps('Spine2')).applyQuaternion(s3q).add(pos[n('Spine2')]); }
+        else if (h.an === 'burun') { q = hq; o = this.burun.clone().sub(ps('Head')).applyQuaternion(hq).add(pos[n('Head')]); }
+        else if (h.an === 'ayakL' || h.an === 'ayakR') { o = pos[n(h.an.slice(4) + ' Foot')].clone(); }
+        else if (h.an === 'kol') { const k2 = s === 'L' ? 'R' : 'L', bl = pos[n(k2 + ' Hand')], di = pos[n(k2 + ' Forearm')]; if (bl && di) { o = bl.clone().lerp(di, Math.max(0, p.z)); if (p.z < 0) o.addScaledVector(bl.clone().sub(di).normalize(), -p.z); } else o = V(0, 1, .3); p.z = 0; }
         else if (h.an === 'pelvis') { q = pel; o = pos[n('Pelvis')].clone(); }
         else if (h.an === 'diz') { o = pos[n(s + ' Calf')].clone(); }
         else if (h.an === 'uyluk') { // uyluk boyunca: z = kalçadan dize mesafe
@@ -267,10 +342,10 @@ export class Karakter {
         if (o) p.add(o);
         return { p, q: this.elQ(s, f, nn), po };
       };
-      const a = coz(ka), b = coz(kb); const Tg = a.p.lerp(b.p, t);
-      // yaylı yol: el gövdenin içinden geçmesin
-      const yay = Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * Math.min(.09, a.p.distanceTo(b.p) * .2 + (this.a !== this.b ? .03 : 0)); Tg.add(V(sg * yay * .5, 0, yay).applyQuaternion(s3q));
-      const hqn = a.q.slerp(b.q, t), po = a.po.lerp(b.po, t);
+      const cz = Y.map(y => coz(y[hk])), a = cz[ch.i], b = cz[ch.i + 1], Tg = V(...this.egri(ch, j => cz[j].p.toArray()));
+      // el yay çizerek gider, gövdenin içinden geçmez
+      const uzk = cz[0].p.distanceTo(cz[cz.length - 1].p), yay = this.t < 1 ? Math.sin(Math.PI * ch.t) * Math.min(.085, uzk * .2 + .012) : 0; Tg.add(V(sg * yay * .6, 0, yay).applyQuaternion(s3q));
+      const hqn = a.q.clone().slerp(b.q, t), po = a.po.clone().lerp(b.po, t);
       if (this.yuru) { Tg.z += Math.sin(this.adim + (sg > 0 ? Math.PI : 0)) * .13 * this.yuru; }
       this.ik(s + ' UpperArm', s + ' Forearm', s + ' Hand', S, Tg, po, null, pos, dq);
       pos[n(s + ' Hand')] = pos['_u'];
@@ -282,7 +357,7 @@ export class Karakter {
       const e0 = this.el0n[s], curl = lerp(ka.curl, kb.curl, t), spr = lerp(ka.spread, kb.spread, t), th = lerp(ka.thumb, kb.thumb, t), is = lerp(ka.isaret || 0, kb.isaret || 0, t);
       const bx = e0.f.clone().cross(e0.n).normalize(); // bükülme ekseni: f -> n
       for (let i = 1; i <= 4; i++) {
-        let c = curl * (1 + .12 * (i - 1)); if (is && i === 1) c = lerp(c, 2, is);
+        let c = curl * (1 + .12 * (i - 1)) + (sabit ? 0 : .7 * Math.sin(this.sayac * .8 + i * 1.3 + sg)); if (is && i === 1) c = lerp(c, 2, is);
         const base = Q().setFromAxisAngle(bx, c * .75 * D).premultiply(Q().setFromAxisAngle(e0.n, (2.5 - i) * spr * .55 * D * (s === 'L' ? 1 : -1)));
         let q = fk(`${s} Finger${i}`, hqn.clone().multiply(base)); const b2 = Q().setFromAxisAngle(bx, c * D);
         q = fk(`${s} Finger${i}1`, q.clone().multiply(b2)); fk(`${s} Finger${i}2`, q.clone().multiply(Q().setFromAxisAngle(bx, c * .7 * D)));
@@ -299,6 +374,7 @@ export class Karakter {
       if (nm.endsWith('MJaw')) q = q.clone().multiply(rx(kon * 5));
       if (/ [LR]Eye$/.test(nm)) q = q.clone().multiply(rx(K.goz * .75));
       dq[nm] = q; pos[nm] = r.p.clone().sub(R[r.par].p).applyQuaternion(dq[r.par]).add(pos[r.par]);
+      if (nm.endsWith('MouthCorner')) { const z = this.cocuk ? 1 : .4; pos[nm].add(V((nm.includes(' L') ? 1 : -1) * .0035 * z, .0055 * z, -.0015 * z).applyQuaternion(q)); }
       if (nm.endsWith('BlinkTop')) pos[nm].add(V(0, -.0105 * kapak, .0006).applyQuaternion(q));
     }
     this.kafa = pos[n('Head')].clone().add(V(0, .07, .03).applyQuaternion(hq)); this.kafaQ = hq; this.pos = pos;

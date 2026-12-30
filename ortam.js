@@ -8,9 +8,10 @@ import { modelYukle } from './model.js';
 export const ORTAMLAR = {
   cami1: { tur: 'cami', glb: 'cami1', ad: { tr: 'Süleymaniye esinli cami', en: 'Süleymaniye-inspired mosque' }, alt: { tr: '53 metrelik kubbe, porfir sütunlar', en: '53-metre dome, porphyry columns' }, ses: 'cami', v: 1, gez: [-24, 24, -10.6, 36] },
   cami2: { tur: 'cami', glb: 'cami2', ad: { tr: 'Sultanahmet esinli cami', en: 'Blue Mosque-inspired mosque' }, alt: { tr: 'Mavi çiniler, dört yarım kubbe', en: 'Blue tiles, four semi-domes' }, ses: 'cami', v: 2, gez: [-21, 21, -9.2, 33] },
-  salon: { tur: 'ev', glb: 'ev1', ad: { tr: 'Modern ev, salon', en: 'Modern home, living room' }, alt: { tr: 'Geniş pencere, meşe parke', en: 'Wide window, oak floor' }, ses: 'ev', kay: [0, 0, 0], gez: [-3.6, 2.2, -2.6, 2] },
-  kose: { tur: 'ev', glb: 'ev1', ad: { tr: 'Modern ev, ibadet köşesi', en: 'Modern home, prayer corner' }, alt: { tr: 'Nişli küçük bir köşe', en: 'A small corner with a niche' }, ses: 'ev', kay: [-4.42, 0, .75], gez: [-1.4, 1.3, -2, 4.6] },
-  konak: { tur: 'ev', glb: 'ev2', ad: { tr: 'Geleneksel Türk evi', en: 'Traditional Turkish house' }, alt: { tr: 'Sedir, kafesli pencere, ahşap tavan', en: 'Divan, lattice windows, wooden ceiling' }, ses: 'ev', kay: [-.3, 0, .2], gez: [-2, 2.2, -1.55, 2.3] },
+  salon: { tur: 'ev', glb: 'ev1', ad: { tr: 'Modern ev, salon', en: 'Modern home, living room' }, alt: { tr: 'Geniş pencere, meşe parke', en: 'Wide window, oak floor' }, ses: 'ev', kay: [0, 0, 0], gez: [-3.6, 2.2, -2.6, 2], kam: [-3.75, 2.45, -3.0, 3.4] },
+  kose: { tur: 'ev', glb: 'ev1', ad: { tr: 'Modern ev, ibadet köşesi', en: 'Modern home, prayer corner' }, alt: { tr: 'Nişli küçük bir köşe', en: 'A small corner with a niche' }, ses: 'ev', kay: [-4.42, 0, .75], gez: [-1.4, 1.3, -2, 4.6], kam: [-1.6, 1.6, -2.3, 5.3] },
+  cocuk: { tur: 'ev', glb: 'ev3', cocuk: 1, ad: { tr: 'Renkli çocuk odası', en: 'Colourful children’s room' }, alt: { tr: 'Bulutlar, yıldızlar ve gökkuşağı halı', en: 'Clouds, stars and a rainbow carpet' }, ses: 'ev', kay: [0, 0, .15], gez: [-1.9, 1.7, -2.3, 2.1], kam: [-2.75, 2.4, -2.65, 3.3] },
+  konak: { tur: 'ev', glb: 'ev2', ad: { tr: 'Geleneksel Türk evi', en: 'Traditional Turkish house' }, alt: { tr: 'Sedir, kafesli pencere, ahşap tavan', en: 'Divan, lattice windows, wooden ceiling' }, ses: 'ev', kay: [-.3, 0, .2], gez: [-2, 2.2, -1.55, 2.3], kam: [-3.2, 2.6, -2.05, 3.5] },
   orman: { tur: 'doga', ad: { tr: 'Orman', en: 'Forest' }, alt: { tr: 'Ağaçların arasında bir açıklık', en: 'A clearing among the trees' }, ses: 'orman', gez: [-16, 16, -16, 16] },
   nehir: { tur: 'doga', ad: { tr: 'Nehir kenarı', en: 'Riverside' }, alt: { tr: 'Akan su, çakıllı kıyı', en: 'Running water, pebble bank' }, ses: 'nehir', gez: [-14, 4.2, -16, 16] },
   cayir: { tur: 'doga', ad: { tr: 'Çimenlik', en: 'Meadow' }, alt: { tr: 'Açık gök, rüzgârda otlar', en: 'Open sky, grass in the wind' }, ses: 'cayir', gez: [-18, 18, -18, 18] },
@@ -50,7 +51,9 @@ function malz(ad, v) { // malzeme sözlüğü; uv'ler metre ölçekli
     tavan: () => S({ map: doku('tavan', 1 / 2.2), ...nr('tavan_n', 1 / 2.2, 1.4), roughness: .6 }), boya: () => S({ color: '#e9e4da', roughness: .5 }),
     koltuk: () => S({ color: '#8d9385', ...nr('kumas_n', 5, .8), roughness: .95, _k: 1 }), sedir: () => S({ color: '#6d1f22', ...nr('kumas_n', 5, .8), roughness: .95, _k: 1 }), sedir2: () => S({ map: doku('kilim1', 1 / .9), ...nr('kumas_n', 5, .8), roughness: .95, _k: 1 }),
     kirlent: () => S({ map: doku('kilim1', 1 / .55), ...nr('kumas_n', 6, .8), roughness: .95, _k: 1 }), kirlent2: () => S({ map: doku('kilim2', 1 / .6), ...nr('kumas_n', 6, .8), roughness: .95, _k: 1 }), hali3: () => S({ map: doku('kilim2', [1.5, 1]), ...nr('hav_n', 5, 1), roughness: 1, _k: 1 }), kilim: () => S({ color: '#b8a99c', map: doku('kilim1', [.75, 1]), ...nr('hav_n', 6, .8), roughness: 1, _k: 1 }),
-    perde: () => S({ color: '#b6ab97', ...nr('kumas_n', 5, .7), side: 2, roughness: .95, _k: 1, _isik: .10 }), tul: () => new THREE.MeshStandardMaterial({ color: '#fffaf0', transparent: true, opacity: .5, side: 2, roughness: 1, depthWrite: false, _isik: .22 }),
+    cduvar: () => S({ map: doku('cduvar'), roughness: .9, ...nr('siva_n', 3, .25) }), cduz: () => S({ color: '#bfe3f3', roughness: .9, ...nr('siva_n', .5, .3) }), cadir: () => S({ map: doku('cadir'), side: 2, roughness: .95, _k: 1, ...nr('kumas_n', [8, 6], .5) }), gokhali: () => S({ map: doku('gokhali'), roughness: 1, _k: 1, ...nr('hav_n', 6, .9) }),
+    ...Object.fromEntries(['#ee5f5b', '#f79a3e', '#ffd257', '#4fbf7a', '#3fa7dd', '#8f78d6'].map((c, i) => ['renk' + (i + 1), () => S({ color: c, roughness: .55, side: 2 })])),
+    perde: () => S({ color: v === 'ev3' ? '#ffd873' : '#b6ab97', ...nr('kumas_n', 5, .7), side: 2, roughness: .95, _k: 1, _isik: .10 }), tul: () => new THREE.MeshStandardMaterial({ color: '#fffaf0', transparent: true, opacity: .5, side: 2, roughness: 1, depthWrite: false, _isik: .22 }),
     cinipano: () => S({ map: doku('cini', .5), roughness: .2 }), resim: () => S({ map: doku('resim'), roughness: .35 }), bitki: () => new THREE.MeshStandardMaterial({ color: '#3f6330', side: 2, roughness: .5 }), saksi: () => S({ color: '#b3a998', roughness: .7 }), hasir: () => S({ color: '#a68453', ...nr('kumas_n', 1, 2.2), side: 2, roughness: .9 }),
     kitap1: () => S({ color: '#2d4a44', roughness: .6 }), kitap2: () => S({ color: '#6b2a28', roughness: .6 }), kitap3: () => S({ color: '#b5a27c', roughness: .7 }), porselen: () => S({ color: '#eceae3', roughness: .15 }), camlik: () => new THREE.MeshStandardMaterial({ color: '#f4fbff', transparent: true, opacity: .25, roughness: .04, depthWrite: false }), cay: () => new THREE.MeshStandardMaterial({ color: '#8e2a0a', roughness: .1, transparent: true, opacity: .88 }),
     abajur: () => S({ color: '#e9dcc0', side: 2, roughness: .9, emissive: '#ffc682', _lam: 1.1 }), ampul: () => new THREE.MeshBasicMaterial({ color: '#ffd9a0', _al: 1 }),
@@ -134,7 +137,7 @@ export class Ortam {
       this.ana.intensity = 0; this.ust.color.copy(gRenk); this.ust.intensity = .35 * gGuc + .02; this.sari.intensity = gece * .22;
       this.g.userData.gok({ sd, alt, gun, kiz, gece, yon }, sc);
     }
-    this.pozlama = (ic ? 1 + (1 - gun) * (cam ? .35 : .1) : 1.05 + (1 - gun) * 1.0) * (this.id === 'konak' ? 2 : 1); this.ana.visible = this.ana.intensity > 0; this.ana.castShadow = this.ana.visible;
+    this.pozlama = (ic ? 1 + (1 - gun) * (cam ? .35 : .1) : 1.05 + (1 - gun) * 1.0) * (this.id === 'konak' ? 2 : this.id === 'cocuk' ? 1.18 : 1); this.ana.visible = this.ana.intensity > 0; this.ana.castShadow = this.ana.visible;
     this.cevre();
   }
   cevre() { // sahnenin kendisinden ortam yansıması
