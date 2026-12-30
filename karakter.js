@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { modelYukle } from './model.js';
+import { takkeYap, TAKKE } from './takke.js';
 import { POZAYAR } from './pozayar.js';
 
 self.createImageBitmap = undefined; // GLB içindeki dokular <img> ile yüklensin (güvenlik politikası blob fetch'ine izin vermeyebilir)
@@ -154,7 +155,7 @@ export class Karakter {
   static al(id, ilerleme) { return Karakter.onbellek[id] ||= modelYukle(Karakter.loader, new URL('assets/' + id + '.gltf.json', document.baseURI).href, ilerleme).catch(e => { delete Karakter.onbellek[id]; throw e; }); }
   // malzemeleri kurup dokuları kare kare ekran kartına yollar; eski karakter bu sırada ekranda kalır
   async hazirla(id, g, r, cam, sahne) {
-    if (g._sicak) return; const l = []; g.scene.traverse(o => o.isSkinnedMesh && l.push(o)); const bek = () => new Promise(ok => requestAnimationFrame(ok)); const e = this.id, b = this.bilgi; for (const me of l) { this.id = id; this.bilgi = AVATARLAR[id]; this.malzeme(me); this.id = e; this.bilgi = b; }
+    if (g._sicak) return; const l = []; g.scene.traverse(o => o.isSkinnedMesh && l.push(o)); const bek = () => new Promise(ok => requestAnimationFrame(ok)); const e = this.id, b = this.bilgi, un = this.uni; this.uni = {}; this.id = id; this.bilgi = AVATARLAR[id]; for (const me of l) this.malzeme(me); this.id = e; this.bilgi = b; this.uni = un;
     for (const me of l) for (const k of ['map', 'normalMap', 'roughnessMap']) { const t = me.material[k]; if (t) { try { await t.image.decode?.(); } catch { } r.initTexture(t); await bek(); } } const gr = new THREE.Group(); l.forEach(m => m._ana = m.parent); try { if (r.compileAsync) await Promise.race([r.compileAsync(g.scene, cam, sahne), new Promise(o => setTimeout(o, 2500))]); } catch { } g._sicak = 1;
   }
   async yukle(id, ilerleme) {
@@ -162,7 +163,7 @@ export class Karakter {
     const g = await Karakter.al(id, ilerleme); if (this.isit && !g._sicak) await this.isit(id, g);
     if (say !== this.sira) return false;
     this.id = id; this.bilgi = AVATARLAR[id]; this.kadin = this.bilgi.cins === 'k'; this.cocuk = !!this.bilgi.cocuk; this.grup.scale.setScalar(this.bilgi.olcek || 1);
-    this.grup.clear(); this.m = [];
+    this.grup.clear(); this.m = []; this.uni = {};
     const sc = g.scene; sc.position.set(0, 0, 0); sc.updateMatrixWorld(true);
     let sk; sc.traverse(o => { if (o.isSkinnedMesh) { this.m.push(o); sk = o.skeleton; } });
     if (!sk) { this.m = g._m; sk = g._sk; } // önbellekten ikinci kez
@@ -195,12 +196,15 @@ export class Karakter {
     if (g._P) this.P = g._P; else { this.P = g._P = pozlar(this.kadin, this.d); if (this.cocuk && !this.kadin) for (const e of [this.P.tekbir.lh]) { e.p = [.16, -.045, .075]; } this.yolKur(this.b, this.b); this.t = 1; this.uydur(); }
     this.yolKur(this.b, this.b); this.t = 1;
     this.renk(this.renkler?.ana || this.bilgi.renk.ana, this.renkler?.ikinci || this.bilgi.renk.ikinci);
-    this.abdest(this.abd);
+    if (id === 'oglan') { this.tk = g._tk ||= takkeYap(sk, this.R); this.grup.add(this.tk); } else this.tk = null;
+    this.takke(this.tkAd || 'yildiz'); this.abdest(this.abd);
     this.guncelle(0);
     return true;
   }
 
   // abdestte kolları sıva, ayakları çıplak göster
+  sivama(l, r) { for (const n in this.uni) this.uni[n].uSiv.value.set(l, r); }
+  takke(ad) { this.tkAd = ad; const t = this.tk, v = this.id === 'oglan'; if (t) { t.visible = v && ad !== 'yok'; if (v && TAKKE[ad]) t.material.map = takkeYap.doku(ad); } for (const n in this.uni) if (n.startsWith('head')) this.uni[n].uTks.value = v ? 1 : 0; }
   abdest(a) { this.abd = a; for (const n in this.uni) { const u = this.uni[n]; u.uAbd.value = a && n.startsWith('body') ? 1 : 0; ['L', 'R'].forEach((s, i) => { u.uE.value[i].copy(this.R['Bip01 ' + s + ' Forearm'].p); u.uW.value[i].copy(this.R['Bip01 ' + s + ' Hand'].p); }); } }
   malzeme(me) {
     const m = me.material; if (m._hazir) { m._u && (this.uni[m.name] = m._u); return; }
@@ -209,23 +213,24 @@ export class Karakter {
     for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = 8;
     if (m.normalScale) m.normalScale.setScalar(nm === 'body' ? 1.15 : .8);
     if (nm === 'opacity') { m.transparent = false; m.alphaTest = .42; m.side = THREE.DoubleSide; m.depthWrite = true; }
-    const u = m._u = { uAna: { value: new THREE.Color() }, uIki: { value: new THREE.Color() }, uLum: { value: new THREE.Vector2(...L) }, uBas: { value: 0 }, uKafa: { value: V(0, 9, 0) }, uKis: { value: nm === 'head' ? 1 : .55 }, uSis: { value: this.id === 'kadin1' ? .012 : 0 }, uMsk: { value: m.roughnessMap }, uTen: { value: new THREE.Color(this.bilgi.ten) }, uAbd: { value: 0 }, uE: { value: [V(9, 9, 9), V(9, 9, 9)] }, uW: { value: [V(8, 9, 9), V(8, 9, 9)] } };
+    const u = m._u = { uAna: { value: new THREE.Color() }, uIki: { value: new THREE.Color() }, uLum: { value: new THREE.Vector2(...L) }, uBas: { value: 0 }, uKafa: { value: V(0, 9, 0) }, uKis: { value: nm === 'head' ? 1 : .55 }, uSis: { value: this.id === 'kadin1' ? .012 : 0 }, uMsk: { value: m.roughnessMap }, uTen: { value: new THREE.Color(this.bilgi.ten) }, uAbd: { value: 0 }, uSiv: { value: new THREE.Vector2(1, 1) }, uTks: { value: 0 }, uE: { value: [V(9, 9, 9), V(9, 9, 9)] }, uW: { value: [V(8, 9, 9), V(8, 9, 9)] } };
     this.uni[m.name] = u; m.name = nm;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMod; varying vec2 vAb; varying vec3 vBd; uniform float uSis,uAbd; uniform vec3 uE[2],uW[2]; uniform sampler2D uMsk;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMod; varying vec2 vAb; varying vec3 vBd; uniform float uSis,uAbd; uniform vec2 uSiv; uniform vec3 uE[2],uW[2]; uniform sampler2D uMsk;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
  transformed += normal * uSis * step(.4, texture2D(uMsk, uv).b);
  vAb = vec2(-9.,1.); vBd = position;
  if(uAbd>.5){ // abdest: kollar dirsek üstüne sıvanır, ayaklar çıplak kalır
    int i = distance(position,uE[0]) < distance(position,uE[1]) ? 0 : 1; vec3 ax=uW[i]-uE[i]; float t=dot(position-uE[i],ax)/dot(ax,ax); vec3 d=position-uE[i]-ax*t; float l=length(d);
-   if(t>-.62 && t<1.25 && l<.17 && abs(position.x)>.2){ vAb.x=t; float r=mix(.043,.027,clamp(t,0.,1.)); if(t>-.2 && (t<.9 || (t<1.22 && texture2D(uMsk, uv).r>.25))) transformed -= d*(1.-min(1.,r/max(l,.001))); else if(t<=-.2 && t>-.42) transformed += d/max(l,.001)*.007; }
+   float ks=mix(1.24,-.17,i==0?uSiv.x:uSiv.y);
+   if(t>-.72 && t<1.25 && l<.17 && abs(position.x)>.2 && ks<1.2){ vAb.x=t-ks; float r=mix(.043,.027,clamp(t,0.,1.)); if(t>ks-.03 && (t<.9 || texture2D(uMsk, uv).r>.25)) transformed -= d*(1.-min(1.,r/max(l,.001))); else if(t<=ks-.03 && t>ks-.36) transformed += d/max(l,.001)*(.007+.006*sin((t-ks)*38.)); }
    vAb.y = position.y;
  }`)
         .replace('#include <skinning_vertex>', `#include <skinning_vertex>
           { float yy=transformed.y; transformed.y = yy<.012 ? .012*exp((yy-.012)/.03) + .001*sin(transformed.x*90.) : yy; } vMod=transformed;`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vMod; varying vec2 vAb; varying vec3 vBd; uniform vec3 uTen; uniform float uAbd; float tenM=0.; uniform vec3 uAna,uIki,uKafa; uniform vec2 uLum; uniform float uBas,uKis;
+        varying vec3 vMod; varying vec2 vAb; varying vec3 vBd; uniform vec3 uTen; uniform float uAbd,uTks; float tenM=0.; uniform vec3 uAna,uIki,uKafa; uniform vec2 uLum; uniform float uBas,uKis;
         vec3 gMask;`)
         .replace('#include <map_fragment>', `
           if(uBas>.5 && distance(vMod,uKafa)<.29) discard;
@@ -235,7 +240,7 @@ export class Karakter {
           vec3 c1=uAna*pow(clamp(lm/uLum.x,uLum.x<.02?.2:.05,1.8), uLum.x<.02?.35:.75), c2=uIki*pow(clamp(lm/uLum.y,uLum.y<.02?.25:.05,1.8), uLum.y<.02?.35:.75);
           diffuseColor.rgb=mix(diffuseColor.rgb,c1,gMask.r);
           diffuseColor.rgb=mix(diffuseColor.rgb,c2,gMask.b);
-          if(uAbd>.5){ tenM=max(smoothstep(-.17,-.15,vAb.x)*max(step(vAb.x,.93), step(vAb.x,1.24)*step(.02,gMask.r)), 1.-smoothstep(.088,.092,vAb.y)); float par=0.; if(vAb.y<.06 && vBd.z>.085){ float q=abs(fract((abs(vBd.x)-.012)/.0165)-.5); par=smoothstep(.40,.5,q)*smoothstep(.085,.115,vBd.z); } diffuseColor.rgb=mix(diffuseColor.rgb,uTen*(1.-.45*par),tenM); gMask*=1.-tenM; }`)
+          if(uAbd>.5){ tenM=max(smoothstep(-.01,.01,vAb.x)*max(step(.02,gMask.r),step(vAb.x,1.16)), 1.-smoothstep(.088,.092,vAb.y)); float par=0.; if(vAb.y<.06 && vBd.z>.085){ float q=abs(fract((abs(vBd.x)-.012)/.0165)-.5); par=smoothstep(.40,.5,q)*smoothstep(.085,.115,vBd.z); } diffuseColor.rgb=mix(diffuseColor.rgb,uTen*(1.-.45*par),tenM); if(vAb.x>-.34 && vAb.x<0.) diffuseColor.rgb*=.80+.2*smoothstep(.0,.5,abs(fract(vAb.x*8.8)-.5)*2.); gMask*=1.-tenM; } if(uTks>.5 && gMask.b>.5) discard;`)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(mix(normal,nonPerturbedNormal,tenM));')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = 0.;')
         .replace('#include <opaque_fragment>', `
@@ -378,6 +383,7 @@ export class Karakter {
       if (nm.endsWith('BlinkTop')) pos[nm].add(V(0, -.0105 * kapak, .0006).applyQuaternion(q));
     }
     this.kafa = pos[n('Head')].clone().add(V(0, .07, .03).applyQuaternion(hq)); this.kafaQ = hq; this.pos = pos;
+    if (this.tk) this.tk.visible = this.tkAd !== 'yok' && !this.basGizle;
     for (const me of this.m) { me.material._u.uKafa.value.copy(this.kafa); me.material._u.uBas.value = this.basGizle; }
     // kemik matrisleri
     this.kok.updateWorldMatrix(true, false); this.grup.updateMatrix(); this.grup.matrixWorld.multiplyMatrices(this.kok.matrixWorld, this.grup.matrix);

@@ -111,9 +111,17 @@ export class Ortam {
     }
     if (say !== this.sira) return false;
     if (this.doga && this.doga !== g) this.doga.userData.sil?.(); this.grup.clear(); this.grup.add(g); this.grup.position.set(...(o.kay || [0, 0, 0])); this.id = id; this.o = o; this.doga = o.tur === 'doga' ? g : null; this.g = g; this.huzmeler();
-    await dokularHazir(); this.saatAyarla(this.saat); return true;
+    if (o.cocuk) this.oda(this.odaC); await dokularHazir(); this.saatAyarla(this.saat); return true;
   }
 
+  // çocuk odasının renkleri: 'c' kız, 'o' erkek, '' ortak
+  oda(c) {
+    this.odaC = c; const g = this.onbellek.ev3; if (!g) return; const mc = g.userData.mc, ek = c === 'c' ? '_k' : c === 'o' ? '_o' : '', y = (k, r) => mc[k] && mc[k].color.set(r);
+    for (const k of ['cduvar', 'gokhali']) if (mc[k]) mc[k].map = doku(k + ek);
+    const P = { c: ['#ffd3e2', '#ff9cc2', '#ffb7d0', '#ff7fae', '#ffb48a', '#ffe08a', '#b9e3c4', '#c4a2ec', '#e58fd0'], o: ['#8ecbf2', '#4d8fdc', '#ffffff', '#f2703d', '#ffb340', '#ffe06a', '#3fb489', '#2f7fd6', '#2c4f9e'], '': ['#bfe3f3', '#ffd873', '#ffffff', '#ee5f5b', '#f79a3e', '#ffd257', '#4fbf7a', '#3fa7dd', '#8f78d6'] }[c || ''];
+    y('cduz', P[0]); y('perde', P[1]); y('cadir', P[2]); for (let i = 1; i < 7; i++) y('renk' + i, P[i + 2]);
+    if (this.o?.cocuk) this.saatAyarla(this.saat);
+  }
   huzmeler() { this.huz?.removeFromParent(); this.huz = null; const pen = this.g.userData.pen; if (!pen) return; const t = tc.huz ||= Object.assign(cv(64, 256, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const e = Math.sin(Math.PI * (x + .5) / w) ** 1.6, d = Math.pow(1 - y / h, 1.6) * Math.min(1, y / 14), i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255 * e * d; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); }), { _ok: 1 });
     this.huzM ||= new THREE.MeshBasicMaterial({ map: t, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: 2, fog: false }); this.huz = new THREE.Mesh(new THREE.BufferGeometry(), this.huzM); this.huz.frustumCulled = false; this.huz.renderOrder = 3; this.g.add(this.huz); }
 
@@ -126,7 +134,7 @@ export class Ortam {
     const cam = o.tur === 'cami'; G.uGun.value.copy(gRenk).multiplyScalar(gGuc * (cam ? 1.9 : 5.6)); G.uLamba.value.set(1, .75, .50).multiplyScalar(lGuc * (cam ? 1.7 : 1.9));
     const sc = this.scene; sc.fog = null;
     if (ic) {
-      for (const k in this.g.userData.mc) { const m = this.g.userData.mc[k], u = m.userData; if (u._gun) m.color.copy(gRenk).multiplyScalar((.03 + gun) * u._gun * (cam ? 1.5 : 1.7)); if (u._al) m.color.set('#ffb765').multiplyScalar(cam ? 1.6 + lGuc * 3.4 : .3 + lGuc * 4); if (u._lam) m.emissiveIntensity = u._lam * lGuc; if (u._isik) { m.emissive.copy(gRenk); m.emissiveIntensity = u._isik * gun * 2; } }
+      for (const k in this.g.userData.mc) { const m = this.g.userData.mc[k], u = m.userData; if (u._gun) m.color.copy(gRenk).multiplyScalar((.03 + gun) * u._gun * (cam ? 1.5 : 1.7)); if (u._al) m.color.set('#ffb765').multiplyScalar(cam ? 1.6 + lGuc * 3.4 : .3 + lGuc * 4); if (u._lam) m.emissiveIntensity = u._lam * lGuc; if (u._isik) { m.emissive.copy(gRenk); if (o.cocuk && k === 'perde') m.emissive.multiply(m.color).multiplyScalar(1.9); m.emissiveIntensity = u._isik * gun * 2; } }
       const s = this.gunes; s.intensity = (alt > 1 ? 1 : 0) * (cam ? 7.5 : 8) * sm(0, 16, alt) + 0; s.color.copy(C(1, .93, .8).lerp(C(1, .55, .28), kiz)); const m = cam ? new THREE.Vector3(0, 8, 13) : new THREE.Vector3(1, 1, .8); s.target.position.copy(m); s.position.copy(m).addScaledVector(sd, 70); const c = s.shadow.camera, w = cam ? 40 : 7; c.left = -w; c.right = w; c.top = w; c.bottom = -w; c.near = 1; c.far = 140; c.updateProjectionMatrix(); s.shadow.bias = cam ? -.0016 : -.0006; s.shadow.normalBias = cam ? .16 : .02; s.shadow.radius = 2; s.shadow.autoUpdate = false; s.shadow.needsUpdate = true; s.castShadow = true;
       this.ana.color.copy(gRenk); this.ana.intensity = (cam ? 1.7 : 2.6) * gGuc + .15; this.ust.color.copy(gRenk.clone().multiplyScalar(gGuc)).add(C(1, .78, .56).multiplyScalar(lGuc * .7)); this.ust.intensity = cam ? 1.1 : .8 + .6 * gun; this.sari.intensity = lGuc * (cam ? .75 : .4); sc.background = C(0, 0, 0);
       // ışık huzmeleri
