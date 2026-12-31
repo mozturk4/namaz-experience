@@ -27,3 +27,4 @@ three.js: MIT
 
 Sesler: Supertonic 3 (Supertone Inc., model: OpenRAIL-M, kod: MIT) ile uretildi. Cocuk sesleri ayni modelin ciktisindan perde degistirilerek elde edildi. Tilavet degildir.
 Cocuk modelleri: Microsoft Rocketbox (MIT), basortusu, takke ve kiyafet dokulari uyarlandi.
+Sure tilaveti: Sa'd el-Gamidi, github.com/semarketir/quranjson adresinden calisma aninda akar; bu depoda kopyasi yoktur.

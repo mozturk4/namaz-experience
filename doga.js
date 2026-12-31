@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import { doku, G } from './ortam.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI;
-const rasgele = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export const rasgele = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hs = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const gur = (x, y) => { const a = Math.floor(x), b = Math.floor(y); let u = x - a, v = y - b; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return (hs(a, b) * (1 - u) + hs(a + 1, b) * u) * (1 - v) + (hs(a, b + 1) * (1 - u) + hs(a + 1, b + 1) * u) * v; };
 const fbm = (x, y, o = 5, p = .5) => { let s = 0, a = 1, t = 0; for (let i = 0; i < o; i++) { s += a * gur(x, y); t += a; a *= p; x = x * 2.03 + 17.1; y = y * 2.03 + 9.7; } return s / t; };
 const sirt = (x, y, o = 6) => { let s = 0, a = 1, t = 0, w = 1; for (let i = 0; i < o; i++) { let n = 1 - Math.abs(gur(x, y) * 2 - 1); n *= n; s += a * n * w; t += a; w = Math.min(1, n * 1.6); a *= .5; x = x * 2.07 + 3.1; y = y * 2.07 + 7.7; } return s / t; };
 const yum = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
-const GOK_F = `varying vec3 vD; uniform vec3 uSd,uUst,uUfk,uGunesR; uniform float uZaman,uGece,uBulut,uParla;
+export const GOK_F = `varying vec3 vD; uniform vec3 uSd,uUst,uUfk,uGunesR; uniform float uZaman,uGece,uBulut,uParla;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
 void main(){ vec3 d=normalize(vD); float y=max(d.y,0.); float sg=max(dot(d,uSd),0.);
@@ -22,7 +22,7 @@ void main(){ vec3 d=normalize(vD); float y=max(d.y,0.); float sg=max(dot(d,uSd),
 }`;
 
 const RUZGAR = 'uniform float uZaman; ';
-function yaprakMalz(ad, salla, renk = '#fff') {
+export function yaprakMalz(ad, salla, renk = '#fff') {
   const m = new THREE.MeshStandardMaterial({ map: doku(ad), color: renk, alphaTest: .38, side: THREE.DoubleSide, roughness: .75 });
   m.onBeforeCompile = s => { s.uniforms.uZaman = G.uZaman; s.uniforms.uGecir = m.userData.gecir ||= { value: V(0, 0, 0) }; s.uniforms.uSdG = m.userData.sd ||= { value: V(0, 1, 0) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + RUZGAR + 'varying vec3 vWp;').replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -42,7 +42,7 @@ function yaprakMalz(ad, salla, renk = '#fff') {
   m.customProgramCacheKey = () => ad + salla; return m;
 }
 
-function agac(r, tur) { // gövde + dallar + yaprak kartları
+export function agac(r, tur) { // gövde + dallar + yaprak kartları
   const pos = [], nor = [], uv = [], ix = [], yp = [], yn = [], yu = [], yi = []; const cam = tur === 'cam';
   const boru = (pts, rad) => { const S = 9, b0 = pos.length / 3; pts.forEach((p, i) => { const d = (pts[i + 1] || p).clone().sub(pts[i - 1] || p).normalize(), a = Math.abs(d.y) > .9 ? V(1, 0, 0) : V(0, 1, 0), u = a.clone().cross(d).normalize(), w = d.clone().cross(u); for (let j = 0; j <= S; j++) { const t = j / S * 2 * PI, n = u.clone().multiplyScalar(Math.cos(t)).addScaledVector(w, Math.sin(t)); const q = rad[i] * (1 + (i === 0 ? .55 * Math.pow(Math.abs(Math.sin(t * 2.5)), 2) : 0)); pos.push(p.x + n.x * q, p.y + n.y * q, p.z + n.z * q); nor.push(n.x, n.y, n.z); uv.push(j / S * 2, p.y * .45 + i * .001); } if (i) for (let j = 0; j < S; j++) { const c = b0 + (i - 1) * (S + 1) + j; ix.push(c, c + S + 1, c + 1, c + 1, c + S + 1, c + S + 2); } }); };
   const kart = (p, d, w, h, eg = 0) => { const yan = V(d.z, 0, -d.x); if (yan.lengthSq() < .01) yan.set(1, 0, 0); yan.normalize().applyAxisAngle(d.clone().normalize(), eg); const n = yan.clone().cross(d).normalize(); if (n.y < 0) n.negate(); const b = yp.length / 3; for (const [a, c] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { const q = p.clone().addScaledVector(yan, a * w / 2).addScaledVector(d, c * h); if (c) q.y -= h * .10; yp.push(q.x, q.y, q.z); yn.push(n.x, n.y, n.z); yu.push((a + 1) / 2, c); } yi.push(b, b + 1, b + 2, b, b + 2, b + 3); };

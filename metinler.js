@@ -26,7 +26,7 @@ export const METIN = {
    "Sırâtallezîne en'amte aleyhim ğayril mağdûbi aleyhim ve leddâllîn."
   ],
   "tr": "Rahmân ve Rahîm olan Allah'ın adıyla. Hamd, âlemlerin Rabbi, Rahmân, Rahîm ve hesap gününün sahibi olan Allah'a mahsustur. Yalnız sana kulluk eder, yalnız senden yardım dileriz. Bizi doğru yola ilet; nimet verdiklerinin yoluna, gazaba uğrayanların ve sapmışların yoluna değil.",
-  "en": "In the name of God, the All-Merciful, the Compassionate. Praise belongs to God, Lord of all worlds, the All-Merciful, the Compassionate, Master of the Day of Judgement. You alone we worship and You alone we ask for help. Guide us on the straight path: the path of those You have blessed, not of those who earned anger, nor of those who went astray.",
+  "en": "In the name of Allah, the All-Merciful, the Compassionate. Praise belongs to Allah, Lord of all worlds, the All-Merciful, the Compassionate, Master of the Day of Judgement. You alone we worship and You alone we ask for help. Guide us on the straight path: the path of those You have blessed, not of those who earned anger, nor of those who went astray.",
   "kay": {
    "tr": "Kur'an-ı Kerim, 1. sure",
    "en": "Qur’an, surah 1"
@@ -234,7 +234,7 @@ export const METIN = {
    "Fesebbih bi hamdi rabbike vestağfirh, innehû kâne tevvâbâ."
   ],
   "tr": "Allah'ın yardımı ve fetih geldiğinde, insanların bölük bölük Allah'ın dinine girdiğini gördüğünde, Rabbini hamd ile tesbih et ve O'ndan bağışlanma dile. Şüphesiz O, tövbeleri çok kabul edendir.",
-  "en": "When God's help and victory come, and you see people entering God's religion in crowds, glorify your Lord with praise and ask His forgiveness. He is ever ready to accept repentance.",
+  "en": "When Allah's help and victory come, and you see people entering Allah's religion in crowds, glorify your Lord with praise and ask His forgiveness. He is ever ready to accept repentance.",
   "kay": {
    "tr": "Kur'an-ı Kerim, 110. sure",
    "en": "Qur’an, surah 110"
@@ -286,7 +286,7 @@ export const METIN = {
    "Ve lem yekün lehû küfüven ehad."
   ],
   "tr": "De ki: O Allah birdir. Allah Samed'dir; her şey O'na muhtaçtır, O hiçbir şeye muhtaç değildir. Doğurmamış ve doğurulmamıştır. Hiçbir şey O'na denk değildir.",
-  "en": "Say: He is God, the One. God, the Everlasting Refuge. He neither begets nor was He begotten, and nothing is equal to Him.",
+  "en": "Say: He is Allah, the One. Allah, the Everlasting Refuge. He neither begets nor was He begotten, and nothing is equal to Him.",
   "kay": {
    "tr": "Kur'an-ı Kerim, 112. sure",
    "en": "Qur’an, surah 112"
@@ -342,7 +342,7 @@ export const METIN = {
    "Minel cinneti vennâs."
   ],
   "tr": "De ki: İnsanların kalplerine vesvese veren, sinsi vesvesecinin şerrinden; cinlerden ve insanlardan olan her vesvesecinin şerrinden, insanların Rabbine, insanların hükümdarına, insanların ilahına sığınırım.",
-  "en": "Say: I seek refuge with the Lord of humankind, the King of humankind, the God of humankind, from the evil of the retreating whisperer who whispers into people's hearts, whether of jinn or of humankind.",
+  "en": "Say: I seek refuge with the Lord of humankind, the King of humankind, the Allah of humankind, from the evil of the retreating whisperer who whispers into people's hearts, whether of jinn or of humankind.",
   "kay": {
    "tr": "Kur'an-ı Kerim, 114. sure",
    "en": "Qur’an, surah 114"
@@ -361,7 +361,7 @@ export const METIN = {
    "Allâhü ekber."
   ],
   "tr": "Allah en büyüktür.",
-  "en": "God is the Greatest."
+  "en": "Allah is the Greatest."
  },
  "subhaneke": {
   "tur": "dua",
@@ -376,7 +376,7 @@ export const METIN = {
    "Sübhânekellâhümme ve bi hamdik, ve tebârakesmük, ve teâlâ ceddük, ve lâ ilâhe ğayruk."
   ],
   "tr": "Allah'ım! Seni her türlü eksiklikten uzak tutar, sana hamd ederim. Senin adın mübarektir, şanın yücedir. Senden başka ilah yoktur.",
-  "en": "Glory and praise be to You, O God. Blessed is Your name, exalted is Your majesty, and there is no god but You."
+  "en": "Glory and praise be to You, O Allah. Blessed is Your name, exalted is Your majesty, and there is no god but You."
  },
  "euzu": {
   "tur": "tesbih",
@@ -393,7 +393,7 @@ export const METIN = {
    "Bismillâhirrahmânirrahîm."
   ],
   "tr": "Kovulmuş şeytandan Allah'a sığınırım. Rahmân ve Rahîm olan Allah'ın adıyla.",
-  "en": "I seek refuge with God from the accursed Satan. In the name of God, the All-Merciful, the Compassionate."
+  "en": "I seek refuge with Allah from the accursed Satan. In the name of Allah, the All-Merciful, the Compassionate."
  },
  "besmele": {
   "tur": "tesbih",
@@ -408,13 +408,13 @@ export const METIN = {
    "Bismillâhirrahmânirrahîm."
   ],
   "tr": "Rahmân ve Rahîm olan Allah'ın adıyla.",
-  "en": "In the name of God, the All-Merciful, the Compassionate."
+  "en": "In the name of Allah, the All-Merciful, the Compassionate."
  },
  "amin": {
   "tur": "tesbih",
   "ad": {
    "tr": "Âmin",
-   "en": "Amen"
+   "en": "Amin"
   },
   "ar": [
    "آمِينَ"
@@ -423,7 +423,7 @@ export const METIN = {
    "Âmîn."
   ],
   "tr": "Allah'ım, kabul et.",
-  "en": "O God, accept."
+  "en": "O Allah, accept."
  },
  "rukut": {
   "tur": "tesbih",
@@ -455,7 +455,7 @@ export const METIN = {
    "Rabbenâ lekel hamd."
   ],
   "tr": "Allah, kendisine hamd edeni işitir. Rabbimiz, hamd sanadır.",
-  "en": "God hears the one who praises Him. Our Lord, praise is Yours."
+  "en": "Allah hears the one who praises Him. Our Lord, praise is Yours."
  },
  "secdet": {
   "tur": "tesbih",
@@ -491,7 +491,7 @@ export const METIN = {
    "Eşhedü en lâ ilâhe illallâh ve eşhedü enne Muhammeden abdühû ve rasûlüh."
   ],
   "tr": "Dil ile, beden ve mal ile yapılan bütün ibadetler Allah'a mahsustur. Ey Peygamber! Allah'ın selamı, rahmeti ve bereketi senin üzerine olsun. Selam bizim ve Allah'ın salih kullarının üzerine olsun. Şahitlik ederim ki Allah'tan başka ilah yoktur ve yine şahitlik ederim ki Muhammed O'nun kulu ve elçisidir.",
-  "en": "All greetings, prayers and good things belong to God. Peace be upon you, O Prophet, and God's mercy and blessings. Peace be upon us and upon God's righteous servants. I bear witness that there is no god but God, and I bear witness that Muhammad is His servant and messenger."
+  "en": "All greetings, prayers and good things belong to Allah. Peace be upon you, O Prophet, and Allah's mercy and blessings. Peace be upon us and upon Allah's righteous servants. I bear witness that there is no god but Allah, and I bear witness that Muhammad is His servant and messenger."
  },
  "salli": {
   "tur": "dua",
@@ -508,7 +508,7 @@ export const METIN = {
    "Kemâ salleyte alâ İbrâhîme ve alâ âli İbrâhîm, inneke hamîdün mecîd."
   ],
   "tr": "Allah'ım! İbrahim'e ve ailesine rahmet ettiğin gibi Muhammed'e ve ailesine de rahmet et. Şüphesiz sen övülmeye layıksın, şanı yüce olansın.",
-  "en": "O God, send blessings upon Muhammad and the family of Muhammad, as You sent blessings upon Abraham and the family of Abraham. You are worthy of praise, full of glory."
+  "en": "O Allah, send blessings upon Muhammad and the family of Muhammad, as You sent blessings upon Abraham and the family of Abraham. You are worthy of praise, full of glory."
  },
  "barik": {
   "tur": "dua",
@@ -525,7 +525,7 @@ export const METIN = {
    "Kemâ bârekte alâ İbrâhîme ve alâ âli İbrâhîm, inneke hamîdün mecîd."
   ],
   "tr": "Allah'ım! İbrahim'e ve ailesine bereket verdiğin gibi Muhammed'e ve ailesine de bereket ver. Şüphesiz sen övülmeye layıksın, şanı yüce olansın.",
-  "en": "O God, bless Muhammad and the family of Muhammad, as You blessed Abraham and the family of Abraham. You are worthy of praise, full of glory."
+  "en": "O Allah, bless Muhammad and the family of Muhammad, as You blessed Abraham and the family of Abraham. You are worthy of praise, full of glory."
  },
  "rabbena1": {
   "tur": "dua",
@@ -580,7 +580,7 @@ export const METIN = {
    "Ve nüsnî aleykel hayra küllehû neşküruke ve lâ nekfüruk, ve nahleu ve netrukü men yefcüruk."
   ],
   "tr": "Allah'ım! Senden yardım, bağışlanma ve hidayet dileriz. Sana inanır, sana tövbe eder, sana güveniriz. Bütün hayırlarla seni över, sana şükreder, nimetlerini inkâr etmeyiz. Sana karşı geleni bırakır, ondan uzak dururuz.",
-  "en": "O God, we ask You for help, forgiveness and guidance. We believe in You, turn to You and rely on You. We praise You for all good, thank You and are not ungrateful, and we leave those who defy You."
+  "en": "O Allah, we ask You for help, forgiveness and guidance. We believe in You, turn to You and rely on You. We praise You for all good, thank You and are not ungrateful, and we leave those who defy You."
  },
  "kunut2": {
   "tur": "dua",
@@ -597,7 +597,7 @@ export const METIN = {
    "Nercû rahmeteke ve nahşâ azâbek, inne azâbeke bil küffâri mülhık."
   ],
   "tr": "Allah'ım! Yalnız sana kulluk eder, senin için namaz kılar, secde ederiz. Sana koşar, sana yaklaşmaya çalışırız. Rahmetini umar, azabından korkarız. Şüphesiz azabın inkâr edenlere ulaşacaktır.",
-  "en": "O God, You alone we worship; to You we pray and prostrate; towards You we strive and hasten. We hope for Your mercy and fear Your punishment. Your punishment will surely reach those who deny."
+  "en": "O Allah, You alone we worship; to You we pray and prostrate; towards You we strive and hasten. We hope for Your mercy and fear Your punishment. Your punishment will surely reach those who deny."
  },
  "kelime": {
   "tur": "dua",
@@ -614,7 +614,7 @@ export const METIN = {
    "Ve eşhedü enne Muhammeden abdühû ve rasûlüh."
   ],
   "tr": "Şahitlik ederim ki Allah'tan başka ilah yoktur ve yine şahitlik ederim ki Muhammed O'nun kulu ve elçisidir.",
-  "en": "I bear witness that there is no god but God, and I bear witness that Muhammad is His servant and messenger."
+  "en": "I bear witness that there is no god but Allah, and I bear witness that Muhammad is His servant and messenger."
  },
  "selam": {
   "tur": "tesbih",
@@ -629,6 +629,160 @@ export const METIN = {
    "Esselâmü aleyküm ve rahmetullâh."
   ],
   "tr": "Allah'ın selamı ve rahmeti üzerinize olsun.",
-  "en": "Peace and God's mercy be upon you."
+  "en": "Peace and Allah's mercy be upon you."
  }
 };
+// İngilizce okuyanlar için okunuş
+const OKEN = {
+ "s1": [
+  "Bismillahir-rahmanir-rahim.",
+  "Alhamdu lillahi rabbil-alamin.",
+  "Ar-rahmanir-rahim.",
+  "Maliki yawmid-din.",
+  "Iyyaka na'budu wa iyyaka nasta'in.",
+  "Ihdinas-siratal-mustaqim.",
+  "Siratal-ladhina an'amta alayhim, ghayril-maghdubi alayhim walad-dallin."
+ ],
+ "s97": [
+  "Inna anzalnahu fi laylatil-qadr.",
+  "Wa ma adraka ma laylatul-qadr.",
+  "Laylatul-qadri khayrun min alfi shahr.",
+  "Tanazzalul-mala'ikatu war-ruhu fiha bi-idhni rabbihim min kulli amr.",
+  "Salamun hiya hatta matla'il-fajr."
+ ],
+ "s103": [
+  "Wal-asr.",
+  "Innal-insana lafi khusr.",
+  "Illal-ladhina amanu wa amilus-salihati wa tawasaw bil-haqqi wa tawasaw bis-sabr."
+ ],
+ "s105": [
+  "Alam tara kayfa fa'ala rabbuka bi-ashabil-fil.",
+  "Alam yaj'al kaydahum fi tadlil.",
+  "Wa arsala alayhim tayran ababil.",
+  "Tarmihim bi-hijaratin min sijjil.",
+  "Faja'alahum ka'asfin ma'kul."
+ ],
+ "s106": [
+  "Li-ilafi quraysh.",
+  "Ilafihim rihlatash-shita'i was-sayf.",
+  "Falya'budu rabba hadhal-bayt.",
+  "Alladhi at'amahum min ju'in wa amanahum min khawf."
+ ],
+ "s107": [
+  "Ara'aytal-ladhi yukadhdhibu bid-din.",
+  "Fadhalikal-ladhi yadu''ul-yatim.",
+  "Wa la yahuddu ala ta'amil-miskin.",
+  "Fawaylun lil-musallin.",
+  "Alladhina hum an salatihim sahun.",
+  "Alladhina hum yura'un.",
+  "Wa yamna'unal-ma'un."
+ ],
+ "s108": [
+  "Inna a'taynakal-kawthar.",
+  "Fasalli li-rabbika wanhar.",
+  "Inna shani'aka huwal-abtar."
+ ],
+ "s109": [
+  "Qul ya ayyuhal-kafirun.",
+  "La a'budu ma ta'budun.",
+  "Wa la antum abiduna ma a'bud.",
+  "Wa la ana abidun ma abadtum.",
+  "Wa la antum abiduna ma a'bud.",
+  "Lakum dinukum wa liya din."
+ ],
+ "s110": [
+  "Idha ja'a nasrullahi wal-fath.",
+  "Wa ra'aytan-nasa yadkhuluna fi dinillahi afwaja.",
+  "Fasabbih bi-hamdi rabbika wastaghfirh, innahu kana tawwaba."
+ ],
+ "s111": [
+  "Tabbat yada abi lahabin wa tabb.",
+  "Ma aghna anhu maluhu wa ma kasab.",
+  "Sayasla naran dhata lahab.",
+  "Wamra'atuhu hammalatal-hatab.",
+  "Fi jidiha hablun min masad."
+ ],
+ "s112": [
+  "Qul huwallahu ahad.",
+  "Allahus-samad.",
+  "Lam yalid wa lam yulad.",
+  "Wa lam yakun lahu kufuwan ahad."
+ ],
+ "s113": [
+  "Qul a'udhu bi-rabbil-falaq.",
+  "Min sharri ma khalaq.",
+  "Wa min sharri ghasiqin idha waqab.",
+  "Wa min sharrin-naffathati fil-uqad.",
+  "Wa min sharri hasidin idha hasad."
+ ],
+ "s114": [
+  "Qul a'udhu bi-rabbin-nas.",
+  "Malikin-nas.",
+  "Ilahin-nas.",
+  "Min sharril-waswasil-khannas.",
+  "Alladhi yuwaswisu fi sudurin-nas.",
+  "Minal-jinnati wan-nas."
+ ],
+ "tekbir": [
+  "Allahu akbar."
+ ],
+ "subhaneke": [
+  "Subhanakallahumma wa bihamdik, wa tabarakasmuk, wa ta'ala jadduk, wa la ilaha ghayruk."
+ ],
+ "euzu": [
+  "A'udhu billahi minash-shaytanir-rajim.",
+  "Bismillahir-rahmanir-rahim."
+ ],
+ "besmele": [
+  "Bismillahir-rahmanir-rahim."
+ ],
+ "amin": [
+  "Amin."
+ ],
+ "rukut": [
+  "Subhana rabbiyal-azim. (3 times)"
+ ],
+ "semi": [
+  "Sami'allahu liman hamidah.",
+  "Rabbana lakal-hamd."
+ ],
+ "secdet": [
+  "Subhana rabbiyal-a'la. (3 times)"
+ ],
+ "tahiyyat": [
+  "At-tahiyyatu lillahi was-salawatu wat-tayyibat.",
+  "As-salamu alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh.",
+  "As-salamu alayna wa ala ibadillahis-salihin.",
+  "Ashhadu an la ilaha illallah, wa ashhadu anna Muhammadan abduhu wa rasuluh."
+ ],
+ "salli": [
+  "Allahumma salli ala Muhammadin wa ala ali Muhammad.",
+  "Kama sallayta ala Ibrahima wa ala ali Ibrahim, innaka hamidun majid."
+ ],
+ "barik": [
+  "Allahumma barik ala Muhammadin wa ala ali Muhammad.",
+  "Kama barakta ala Ibrahima wa ala ali Ibrahim, innaka hamidun majid."
+ ],
+ "rabbena1": [
+  "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina adhaban-nar."
+ ],
+ "rabbena2": [
+  "Rabbanaghfir li wa li-walidayya wa lil-mu'minina yawma yaqumul-hisab."
+ ],
+ "kunut1": [
+  "Allahumma inna nasta'inuka wa nastaghfiruka wa nastahdik, wa nu'minu bika wa natubu ilayk, wa natawakkalu alayk.",
+  "Wa nuthni alaykal-khayra kullahu nashkuruka wa la nakfuruk, wa nakhla'u wa natruku man yafjuruk."
+ ],
+ "kunut2": [
+  "Allahumma iyyaka na'budu wa laka nusalli wa nasjud, wa ilayka nas'a wa nahfid.",
+  "Narju rahmataka wa nakhsha adhabak, inna adhabaka bil-kuffari mulhiq."
+ ],
+ "kelime": [
+  "Ashhadu an la ilaha illallah.",
+  "Wa ashhadu anna Muhammadan abduhu wa rasuluh."
+ ],
+ "selam": [
+  "As-salamu alaykum wa rahmatullah."
+ ]
+};
+for (const k in OKEN) METIN[k].oken = OKEN[k];

@@ -21,8 +21,8 @@ const basisQ = (dir, nrm) => { // dir -> x, nrm -> z (dikleştirilir)
 export const AVATARLAR = {
   erkek1: { ten: '#a06b4d', cins: 'e', lum: { body: [.43, 1], head: [1, .13] }, ad: { tr: 'Uzun gömlek ve takke', en: 'Long shirt and cap' }, renk: { ana: '#e9e4d8', ikinci: '#cdbb93' }, ikinciAd: { tr: 'Takke', en: 'Cap' } },
   erkek2: { ten: '#ce9a83', cins: 'e', lum: { body: [.28, .0055], head: [1, 1] }, ad: { tr: 'Kazak ve pantolon', en: 'Sweater and trousers' }, renk: { ana: '#b9a78c', ikinci: '#2c2a28' }, ikinciAd: { tr: 'Pantolon', en: 'Trousers' } },
-  kiz: { ten: '#cb8f68', cins: 'k', cocuk: 1, olcek: .69, lum: { body: [.063, 1], head: [1, .034] }, ad: { tr: 'Kız çocuk', en: 'Girl' }, renk: { ana: '#f08fb0', ikinci: '#fff3e6' }, ikinciAd: { tr: 'Başörtüsü', en: 'Headscarf' } },
-  oglan: { ten: '#cd9983', cins: 'e', cocuk: 1, olcek: .69, lum: { body: [.099, .139], head: [1, .66] }, ad: { tr: 'Erkek çocuk', en: 'Boy' }, renk: { ana: '#3fa7e0', ikinci: '#ffffff' }, ikinciAd: { tr: 'Takke', en: 'Cap' } },
+  kiz: { ten: '#cb8f68', cins: 'k', cocuk: 1, olcek: .69, lum: { body: [.063, 1], head: [1, .034] }, ad: { tr: 'Kız çocuk', en: 'Girl' }, renk: { ana: '#e8b0c3', ikinci: '#fff3e6' }, ikinciAd: { tr: 'Başörtüsü', en: 'Headscarf' } },
+  oglan: { ten: '#cd9983', cins: 'e', cocuk: 1, olcek: .69, lum: { body: [.099, .139], head: [1, .66] }, ad: { tr: 'Erkek çocuk', en: 'Boy' }, renk: { ana: '#86b9d8', ikinci: '#ffffff' }, ikinciAd: { tr: 'Takke', en: 'Cap' } },
   kadin1: { ten: '#c5926f', cins: 'k', lum: { body: [.062, 1], head: [1, .5], opacity: [1, .64] }, ad: { tr: 'Uzun tunik ve başörtüsü', en: 'Long tunic and headscarf' }, renk: { ana: '#5b6a5a', ikinci: '#ece6da' }, ikinciAd: { tr: 'Başörtüsü', en: 'Headscarf' } },
   kadin2: { ten: '#c28c67', cins: 'k', lum: { body: [.0045, 1], head: [1, 1] }, ad: { tr: 'Ferace', en: 'Full-length robe' }, renk: { ana: '#3a3f52', ikinci: '#3a3f52' }, ikinciAd: null },
 };
@@ -94,27 +94,34 @@ export function pozlar(kadin, d) {
   return P;
 }
 
-// ---------------------------------------------------------------- abdest duruşları (musluk: z=.50, y=1.12; alt musluk: z=.34, y=.46)
-export function abdestPozlar(P, d, kk) {
-  const H = d.hip, A = d.ankle, st = P.niyet, dur = { ...st, hip: [0, H * .985, -.05], pel: [13, 0, 0], sp: [5, 6, 6], nk: 8, hd: [14, 0, 0], goz: 24, cla: 0 };
-  const su = { an: 'model', p: [.045, 1.0, .345], f: [-.2, .05, 1], n: [-.3, 1, 0], pole: [1, -1, -.5], curl: 14, spread: 0, thumb: 4 }, yan = { ...su, p: [.12, 1.0, .33] };
-  const B = (p, f, n, x = {}) => ({ an: 'burun', p, f, n, pole: [1, -.8, .1], curl: 6, spread: 0, thumb: 4, ...x }), Y = (lh, rh, x = {}) => ({ ...dur, lh, rh, ...x });
-  P.abDur = { ...st, hd: [8, 0, 0], goz: 10 };
-  P.abSu = Y(su, su);
-  const el = z => ({ an: 'model', p: [.026, 1.0, .335 + z], f: [-.12, 0, 1], n: [-1, -.1, 0], pole: [1, -1, -.5], curl: 5, spread: 0, thumb: 10 });
-  P.abEl = Y(el(.035), el(-.03)); P.abEl2 = Y(el(-.03), el(.035));
-  const bas = { hd: [8, 0, 0], nk: 6, goz: 12 };
-  P.abAgiz = Y(yan, B([.13, -.115, .055], [-1, .3, -.12], [0, .4, -1], { curl: 24 }), bas);
-  P.abBurun = Y(yan, B([.105, -.105, .05], [-.8, .75, -.25], [-.1, .2, -1], { curl: 20 }), bas);
-  P.abBurunSol = Y(B([.10, -.11, .05], [-.75, .8, -.25], [-.1, .2, -1], { curl: 24 }), yan, bas);
-  P.abYuz = Y(B([.055, -.115, .035], [-.08, 1, -.12], [-.1, 0, -1]), B([.055, -.115, .035], [-.08, 1, -.12], [-.1, 0, -1]), bas); P.abYuz2 = Y(B([.062, -.20, .02], [-.12, 1, -.10], [-.2, 0, -1]), B([.062, -.20, .02], [-.12, 1, -.10], [-.2, 0, -1]), bas);
-  const kol = { an: 'model', p: [.10, 1.03, .36], f: [-.12, .02, 1], n: [-.2, 1, 0], pole: [1, -1, -.7], curl: 6, spread: 0, thumb: 4 }, ov = z => ({ an: 'kol', p: [.085, .055, z], f: [-1, -.12, .15], n: [0, -1, 0], pole: [1, -.3, -.6], curl: 26, spread: 0, thumb: 8 });
-  P.abKolSag = Y(ov(-.05), kol, { pel: [13, 6, 0] }); P.abKolSag2 = Y(ov(1.0), kol, { pel: [13, 10, 0] }); P.abKolSol = Y(kol, ov(-.05), { pel: [13, -6, 0] }); P.abKolSol2 = Y(kol, ov(1.0), { pel: [13, -10, 0] });
-  const tepe = kk * .5, b1 = B([.085, tepe * 1.25, -.02], [-.4, .42, -.95], [-.15, -1, -.5], { pole: [1, -.2, .2] }), b2 = B([.09, tepe * 1.42, -.10], [-.35, -.05, -1], [-.1, -1, .05], { pole: [1, -.1, .2] }); P.abBas = Y(b1, b1, { ...bas, cla: 10 }); P.abBas2 = Y(b2, b2, { ...bas, cla: 14 });
-  const ku = y => B([.125 * (kk > .24 ? 1.12 : 1), -.115 + y, -.075], [-.22, 1, -.2], [-1, 0, 0], { curl: 30, isaret: 1, pole: [1, -.6, .3] }); P.abKulak = Y(ku(0), ku(0), { ...bas, cla: 6 }); P.abKulak2 = Y(ku(.02), ku(.02), { ...bas, cla: 6 });
-  const en = x => B([.135 + x, -.05, -.13], [-.8, .05, -.75], [.35, .1, -1], { pole: [1, -.1, .5], curl: 8 }); P.abEnse = Y(en(0), en(0), { ...bas, cla: 8, hd: [16, 0, 0] }); P.abEnse2 = Y(en(.03), en(.03), { ...bas, cla: 8, hd: [16, 0, 0] });
-  const ayak = (sag, z) => { const s = sag ? -1 : 1, on = { ...st.l, p: [s * .085, A, .15], q: undefined, r: [0, s * 4, 0], pole: [s * .16, 0, 1] }, ar = { ...st.l, p: [-s * .12, A + .05, -.05], q: undefined, r: [28, -s * 6, 0], pole: [-s * .28, 0, 1] }; const e = (o, x) => ({ an: sag ? 'ayakR' : 'ayakL', duz: 1, p: [x, .075, .04 + z], f: [-Math.sign(x) * .22, -.62, .75], n: [-Math.sign(x), -.25, 0], pole: [Math.sign(x), .1, -.6], curl: 18, spread: 4, thumb: 6 }); return { ...dur, hip: [s * .01, H * .47, -.17], pel: [50, 0, 0], sp: [12, 12, 10], nk: -4, hd: [6, 0, 0], goz: 26, l: sag ? ar : on, r: sag ? on : ar, lh: e(0, .07), rh: e(0, -.075) }; };
-  P.abAyakSag = ayak(1, .05); P.abAyakSag2 = ayak(1, -.05); P.abAyakSol = ayak(0, .05); P.abAyakSol2 = ayak(0, -.05);
+// ---------------------------------------------------------------- abdest duruşları: şadırvan taburesinde oturarak
+// ölçüler (model uzayı, +z ön): tabure üstü y=.36, musluk ağzı [0,.80,.50], ayak taşı üstü y=.28, z=.36-.64
+export const MUSLUK = [0, .80, .50];
+export function abdestPozlar(P, d, kk, kadin) {
+  const A = d.ankle, bacak = s => ({ p: [s * (kadin ? .145 : .165), A, .30], r: [0, s * 9, 0], toe: 0, pole: [s * (kadin ? .12 : .22), 1, 1] }), diz = { an: 'uyluk', p: [.015, kadin ? .135 : .085, .27], f: [-.12, -.12, 1], n: [0, -1, 0], pole: [1, -.2, -.6], curl: 14, spread: 3, thumb: 6 };
+  const dik = { hip: [0, .455, -.03], pel: [6, 0, 0], sp: [4, 4, 4], nk: 6, hd: [6, 0, 0], goz: 12, l: bacak(1), r: bacak(-1), lh: diz, rh: diz, cla: 0 }, on = { ...dik, pel: [22, 0, 0], sp: [8, 8, 6], nk: 8, hd: [6, 0, 0], goz: 26 };
+  const Y = (lh, rh, x = {}) => ({ ...on, lh, rh, ...x }), M = (p, f, n, x = {}) => ({ an: 'model', p, f, n, pole: [1, -.9, -.2], curl: 8, spread: 0, thumb: 5, ...x });
+  const B = (p, f, n, x = {}) => ({ an: 'burun', p, f, n, pole: [1, -.8, .1], curl: 8, spread: 0, thumb: 4, ...x });
+  P.abDur = dik;
+  const avuc = M([.052, .685, .405], [-.18, .10, 1], [-.32, 1, -.05], { curl: 17 }); P.abSu = Y(avuc, avuc); // iki avuç bitişik, su dolar
+  const tek = M([.030, .685, .405], [-.10, .10, 1], [-.12, 1, -.08], { curl: 20 }), bos = { ...diz, p: [.02, kadin ? .14 : .09, .24] }; P.abSuSag = Y(bos, tek, { pel: [22, 6, 0] }); P.abSuSol = Y(tek, bos, { pel: [22, -6, 0] });
+  const ovus = (z, y) => M([.024, .70 + y, .40 + z], [-.10, -.10, 1], [-1, .1, 0], { curl: 7, thumb: 8 }); P.abEl = Y(ovus(.03, .012), ovus(-.025, -.012)); P.abEl2 = Y(ovus(-.025, -.012), ovus(.03, .012));
+  const bas = { pel: [16, 0, 0], sp: [6, 6, 5], hd: [10, 0, 0], nk: 8, goz: 34 };
+  P.abAgiz = Y(bos, B([.115, -.105, .050], [-1, .22, -.10], [.05, .55, -1], { curl: 26 }), bas);
+  P.abBurun = Y(bos, B([.100, -.085, .052], [-.92, .50, -.12], [0, .35, -1], { curl: 24 }), bas);
+  P.abBurunSol = Y(B([.088, -.100, .062], [-.62, .85, -.30], [-.25, .1, -1], { curl: 34, isaret: 1 }), bos, bas);
+  const yz = (x, y, z) => B([x, y, z], [-.10, 1, -.16], [-.22, 0, -1], { curl: 9, pole: [1, -1, .1] }); P.abYuz = Y(yz(.052, -.075, .052), yz(.052, -.075, .052), bas); P.abYuz2 = Y(yz(.066, -.165, .030), yz(.066, -.165, .030), bas);
+  const kol = M([.02, .70, .44], [-.05, .12, 1], [-.15, 1, -.1], { curl: 10, pole: [1, -.75, -.5] }), ov = z => ({ an: 'kol', p: [.075, .052, z], f: [-1, -.22, .22], n: [-.12, -1, 0], pole: [1, -.75, .35], curl: 30, spread: 0, thumb: 10 });
+  P.abKolSag = Y(ov(.02), kol, { pel: [20, 8, 0] }); P.abKolSag2 = Y(ov(.97), kol, { pel: [20, 13, 0] }); P.abKolSol = Y(kol, ov(.02), { pel: [20, -8, 0] }); P.abKolSol2 = Y(kol, ov(.97), { pel: [20, -13, 0] });
+  const tp = kk * .5, dk = { ...dik, pel: [10, 0, 0], goz: 20, hd: [14, 0, 0] }, b1 = B([.082, tp * 1.25, -.015], [-.42, .42, -.95], [-.15, -1, -.5], { pole: [1, -.2, .2] }), b2 = B([.088, tp * 1.42, -.10], [-.35, -.05, -1], [-.1, -1, .05], { pole: [1, -.1, .2] }); P.abBas = { ...dk, lh: b1, rh: b1, cla: 10 }; P.abBas2 = { ...dk, lh: b2, rh: b2, cla: 14 };
+  const ku = y => B([.125 * (kk > .24 ? 1.12 : 1), -.115 + y, -.075], [-.22, 1, -.2], [-1, 0, 0], { curl: 30, isaret: 1, pole: [1, -.6, .3] }); P.abKulak = { ...dk, lh: ku(0), rh: ku(0), cla: 6 }; P.abKulak2 = { ...dk, lh: ku(.022), rh: ku(.022), cla: 6 };
+  const en = x => B([.135 + x, -.05, -.13], [-.8, .05, -.75], [.35, .1, -1], { pole: [1, -.1, .5], curl: 8 }); P.abEnse = { ...dk, lh: en(0), rh: en(0), cla: 8, hd: [20, 0, 0] }; P.abEnse2 = { ...dk, lh: en(.03), rh: en(.03), cla: 8, hd: [20, 0, 0] };
+  // ayak taşın üstünde, musluğun altında; bir el bileği tutar, öbür el parmak aralarını ovar
+  const ayak = (sag, z) => { const s = sag ? -1 : 1, an = sag ? 'ayakR' : 'ayakL', e = (x, y, zz, f, n, o = {}) => ({ an, duz: 1, p: [x, y, zz], f, n, pole: [Math.sign(x) || s, .3, -.4], curl: 22, spread: 4, thumb: 8, ...o });
+    const on2 = { p: [s * .05, .28 + A, .335], r: [0, s * 3, 0], toe: 0, pole: [s * .55, 1, .2] }, ar = { ...bacak(-s), p: [-s * .20, A, .22] };
+    const ustte = e(-s * .055, .085, .005 + z, [s * .35, -.52, .78], [s * .2, -.85, -.5]), yanda = e(s * .075, .035, -.035 + z * .5, [-s * .45, -.55, .7], [-s * 1, -.2, .1]);
+    return { ...on, hip: [0, .455, -.11], pel: [22, s * 8, 0], sp: [12, 12, 10], nk: 6, hd: [12, 0, 0], goz: 34, l: sag ? ar : on2, r: sag ? on2 : ar, lh: sag ? ustte : yanda, rh: sag ? yanda : ustte }; };
+  P.abAyakSag = ayak(1, .055); P.abAyakSag2 = ayak(1, -.035); P.abAyakSol = ayak(0, .055); P.abAyakSol2 = ayak(0, -.035);
   for (const k in P) if (k.startsWith('ab')) for (const y of ['l', 'r']) P[k][y] = { ...P[k][y], q: P[k][y].q || eul(...P[k][y].r) };
 }
 
@@ -127,7 +134,7 @@ export function ara(a, b) {
   return [];
 }
 // parça süreleri (sn) ve uzuvların zaman pencereleri: g gövde, b baş, sol/sag eller, l/r bacaklar
-const SN = { abSu: .75, abEl: .5, abEl2: .5, abAgiz: .8, abBurun: .8, abBurunSol: .75, abYuz: .8, abYuz2: .85, abKolSag: .75, abKolSag2: 1.0, abKolSol: .75, abKolSol2: 1.0, abBas: 1.1, abBas2: 1.2, abKulak: 1.1, abKulak2: .5, abEnse: 1.1, abEnse2: .8, abAyakSag: .7, abAyakSag2: .7, abAyakSol: .7, abAyakSol2: .7, abDur: 1.1, ruku: 1.75, kavme: 1.6, tekbir: 1.45, kiyam: 1.35, otur: 1.55, sehadet: .6, selamSag: 1.6, selamSol: 2.3, niyet: 1.2, secde: 1.45, gez: .8 };
+const SN = { abSu: .8, abSuSag: .8, abSuSol: .8, abEl: .5, abEl2: .5, abAgiz: .8, abBurun: .8, abBurunSol: .75, abYuz: .8, abYuz2: .85, abKolSag: .75, abKolSag2: 1.0, abKolSol: .75, abKolSol2: 1.0, abBas: 1.1, abBas2: 1.2, abKulak: 1.1, abKulak2: .5, abEnse: 1.1, abEnse2: .8, abAyakSag: .7, abAyakSag2: .7, abAyakSol: .7, abAyakSol2: .7, abDur: 1.1, ruku: 1.75, kavme: 1.6, tekbir: 1.45, kiyam: 1.35, otur: 1.55, sehadet: .6, selamSag: 1.6, selamSol: 2.3, niyet: 1.2, secde: 1.45, gez: .8 };
 const parcaSn = (a, b) => b === 'comel' ? (dizli(a) ? .95 : 1.0) : b === 'diz' ? (a === 'secde' ? 1.0 : a === 'comel' ? .8 : .85) : a === 'comel' ? 1.15 : a === 'diz' && b === 'secde' ? 1.2 : SN[b] || 1.2;
 function pencere(a, b) {
   const w = { g: [0, .97], b: [0, .92], L: [.03, 1], R: [.03, 1], l: [0, .97], r: [0, .97] };
@@ -274,14 +281,14 @@ export class Karakter {
   egri(c, al) { const { i, u } = c, T = this.yol.T, n = T.length - 1, v = j => al(Math.max(0, Math.min(n, j))), a = v(i), b = v(i + 1), dt = T[i + 1] - T[i]; const dizi = Array.isArray(a), f = (a, b, p, q) => { if (n === 1) return a + (b - a) * u; const eg = (b - a) / dt; let m0 = i ? (b - p) / (T[i + 1] - T[i - 1]) : eg, m1 = i + 1 < n ? (q - a) / (T[i + 2] - T[i]) : eg; if (i && (b - a) * (a - p) <= 0) m0 *= .35; if (i + 1 < n && (q - b) * (b - a) <= 0) m1 *= .35; const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + m0 * dt * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + m1 * dt * (u3 - u2); }; if (!dizi) return f(a, b, v(i - 1), v(i + 2)); const p = v(i - 1), q = v(i + 2); return a.map((_, k) => f(a[k], b[k], p[k], q[k])); }
   // gövde ölçülerine göre ince ayar: alın ve burun secdede yere değsin, rükûda sırt düz olsun
   uydur() {
-    const Z = POZAYAR[this.id]; if (Z) { this.burun = V(...Z.bu); const S = this.P.secde; S.pel = [Z.sp, 0, 0]; S.hd = [Z.sh, 0, 0]; S.lh = S.rh = { ...S.lh, p: [S.lh.p[0], .034, Z.ez] }; if (Z.rp) this.P.ruku.pel = [Z.rp, 0, 0]; abdestPozlar(this.P, this.d, Z.kk); return; }
+    const Z = POZAYAR[this.id]; if (Z) { this.burun = V(...Z.bu); const S = this.P.secde; S.pel = [Z.sp, 0, 0]; S.hd = [Z.sh, 0, 0]; S.lh = S.rh = { ...S.lh, p: [S.lh.p[0], .034, Z.ez] }; if (Z.rp) this.P.ruku.pel = [Z.rp, 0, 0]; abdestPozlar(this.P, this.d, Z.kk, this.kadin); return; }
     this.burun = V(0, 1.6, .1); const g = this.m.find(m => m.material.name.split('.')[0] === 'head').geometry.attributes.position, hb = this.R['Bip01 Head'].p; let bu = V(0, 0, -9), al = V(0, 0, -9), top = 0; const v = V(); for (let i = 0; i < g.count; i++) { v.fromBufferAttribute(g, i); if (Math.abs(v.x) < .03) { if (v.y > hb.y - .02 && v.z > bu.z && v.y < hb.y + .12) bu.copy(v); top = Math.max(top, v.y); } } const ly = bu.y + (top - bu.y) * .42; for (let i = 0; i < g.count; i++) { v.fromBufferAttribute(g, i); if (Math.abs(v.x) < .03 && Math.abs(v.y - ly) < .02 && v.z > al.z) al.copy(v); }
     this.burun = bu.clone();
     const yer = p => p.clone().sub(hb).applyQuaternion(this.kafaQ).add(this.pos['Bip01 Head']), olc = p => { this.git(p, 1); this.guncelle(0, 1); }; const S = this.P.secde;
     for (let n = 0; n < 26; n++) { olc('secde'); const a = yer(al), b = yer(bu), en = Math.min(a.y, b.y); S.pel[0] += Math.max(-5, Math.min(5, (en - .010) * 90)); S.hd[0] += Math.max(-4, Math.min(4, (a.y - b.y - .004) * 90)); } S.pel[0] = Math.min(128, S.pel[0]);
     olc('secde'); const z = yer(al).z; const e = { ...S.lh, p: [S.lh.p[0], .034, z - (this.kadin ? .05 : .075)] }; S.lh = S.rh = e;
     if (!this.kadin) for (let n = 0; n < 18; n++) { olc('ruku'); const h = this.pos['Bip01 Pelvis'].y, o = this.pos['Bip01 Neck'].y; this.P.ruku.pel[0] += Math.max(-4, Math.min(4, (o - h - .015) * 70)); }
-    this.ayar = { bu: bu.toArray().map(x => +x.toFixed(4)), sp: +S.pel[0].toFixed(2), sh: +S.hd[0].toFixed(2), ez: +e.p[2].toFixed(3), rp: this.kadin ? 0 : +this.P.ruku.pel[0].toFixed(2), kk: +(top - bu.y).toFixed(3) }; abdestPozlar(this.P, this.d, this.ayar.kk);
+    this.ayar = { bu: bu.toArray().map(x => +x.toFixed(4)), sp: +S.pel[0].toFixed(2), sh: +S.hd[0].toFixed(2), ez: +e.p[2].toFixed(3), rp: this.kadin ? 0 : +this.P.ruku.pel[0].toFixed(2), kk: +(top - bu.y).toFixed(3) }; abdestPozlar(this.P, this.d, this.ayar.kk, this.kadin);
   }
 
   guncelle(dt, sabit) {

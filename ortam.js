@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { doga } from './doga.js';
 import { modelYukle } from './model.js';
+import { sadirvan } from './sadirvan.js';
 
 export const ORTAMLAR = {
   cami1: { tur: 'cami', glb: 'cami1', ad: { tr: 'Süleymaniye esinli cami', en: 'Süleymaniye-inspired mosque' }, alt: { tr: '53 metrelik kubbe, porfir sütunlar', en: '53-metre dome, porphyry columns' }, ses: 'cami', v: 1, gez: [-24, 24, -10.6, 36] },
@@ -12,6 +13,7 @@ export const ORTAMLAR = {
   kose: { tur: 'ev', glb: 'ev1', ad: { tr: 'Modern ev, ibadet köşesi', en: 'Modern home, prayer corner' }, alt: { tr: 'Nişli küçük bir köşe', en: 'A small corner with a niche' }, ses: 'ev', kay: [-4.42, 0, .75], gez: [-1.4, 1.3, -2, 4.6], kam: [-1.6, 1.6, -2.3, 5.3] },
   cocuk: { tur: 'ev', glb: 'ev3', cocuk: 1, ad: { tr: 'Renkli çocuk odası', en: 'Colourful children’s room' }, alt: { tr: 'Bulutlar, yıldızlar ve gökkuşağı halı', en: 'Clouds, stars and a rainbow carpet' }, ses: 'ev', kay: [0, 0, .15], gez: [-1.9, 1.7, -2.3, 2.1], kam: [-2.75, 2.4, -2.65, 3.3] },
   konak: { tur: 'ev', glb: 'ev2', ad: { tr: 'Geleneksel Türk evi', en: 'Traditional Turkish house' }, alt: { tr: 'Sedir, kafesli pencere, ahşap tavan', en: 'Divan, lattice windows, wooden ceiling' }, ses: 'ev', kay: [-.3, 0, .2], gez: [-2, 2.2, -1.55, 2.3], kam: [-3.2, 2.6, -2.05, 3.5] },
+  sadirvan: { tur: 'doga', gizli: 1, ad: { tr: 'Cami avlusu, şadırvan', en: 'Mosque courtyard, ablution fountain' }, alt: { tr: '', en: '' }, ses: 'avlu', gez: [-3, 3, -.5, 3] },
   orman: { tur: 'doga', ad: { tr: 'Orman', en: 'Forest' }, alt: { tr: 'Ağaçların arasında bir açıklık', en: 'A clearing among the trees' }, ses: 'orman', gez: [-16, 16, -16, 16] },
   nehir: { tur: 'doga', ad: { tr: 'Nehir kenarı', en: 'Riverside' }, alt: { tr: 'Akan su, çakıllı kıyı', en: 'Running water, pebble bank' }, ses: 'nehir', gez: [-14, 4.2, -16, 16] },
   cayir: { tur: 'doga', ad: { tr: 'Çimenlik', en: 'Meadow' }, alt: { tr: 'Açık gök, rüzgârda otlar', en: 'Open sky, grass in the wind' }, ses: 'cayir', gez: [-18, 18, -18, 18] },
@@ -101,7 +103,7 @@ export class Ortam {
 
   async ac(id, ilerleme) {
     const say = this.sira = (this.sira || 0) + 1, o = ORTAMLAR[id]; let g;
-    if (o.tur === 'doga') g = doga(id, this.q); else {
+    if (id === 'sadirvan') g = this.onbellek.sadirvan ||= sadirvan(this.q); else if (o.tur === 'doga') g = doga(id, this.q); else {
       g = this.onbellek[o.glb]; if (!g) {
         const [m, p] = await Promise.all([yuk(kok + o.glb + '.gltf.json', ilerleme), fetch(kok + o.glb + '.json').then(r => r.json())]); const lm = ['day', 'lamp'].map(k => { const t = tl.load(kok + o.glb + '_' + k + '.webp', () => { t._ok = 1; }); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return tc[o.glb + k] = t; });
         g = new THREE.Group(); const v = o.tur === 'cami' ? o.v : o.glb, mc = {}; const al = []; m.scene.traverse(x => { if (x.isMesh) al.push(x); });
@@ -118,7 +120,7 @@ export class Ortam {
   oda(c) {
     this.odaC = c; const g = this.onbellek.ev3; if (!g) return; const mc = g.userData.mc, ek = c === 'c' ? '_k' : c === 'o' ? '_o' : '', y = (k, r) => mc[k] && mc[k].color.set(r);
     for (const k of ['cduvar', 'gokhali']) if (mc[k]) mc[k].map = doku(k + ek);
-    const P = { c: ['#ffd3e2', '#ff9cc2', '#ffb7d0', '#ff7fae', '#ffb48a', '#ffe08a', '#b9e3c4', '#c4a2ec', '#e58fd0'], o: ['#8ecbf2', '#4d8fdc', '#ffffff', '#f2703d', '#ffb340', '#ffe06a', '#3fb489', '#2f7fd6', '#2c4f9e'], '': ['#bfe3f3', '#ffd873', '#ffffff', '#ee5f5b', '#f79a3e', '#ffd257', '#4fbf7a', '#3fa7dd', '#8f78d6'] }[c || ''];
+    const P = { c: ['#f6e3e9', '#ecbccd', '#f3d3dd', '#e3a6bc', '#efc9b0', '#f2e2b4', '#c8dfcf', '#d0c0e6', '#dfb6cf'], o: ['#cbe0ec', '#96b6d8', '#ffffff', '#e2a988', '#edcb94', '#f0e2a8', '#9ccab4', '#8fb5d8', '#8a9dc4'], '': ['#bfe3f3', '#ffd873', '#ffffff', '#ee5f5b', '#f79a3e', '#ffd257', '#4fbf7a', '#3fa7dd', '#8f78d6'] }[c || ''];
     y('cduz', P[0]); y('perde', P[1]); y('cadir', P[2]); for (let i = 1; i < 7; i++) y('renk' + i, P[i + 2]);
     if (this.o?.cocuk) this.saatAyarla(this.saat);
   }
