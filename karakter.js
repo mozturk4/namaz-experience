@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { modelYukle } from './model.js';
 import { RIM } from './ortam.js';
-import { takkeYap, TAKKE } from './takke.js';
+import { takkeYap } from './takke.js';
 import { POZAYAR } from './pozayar.js';
 
 self.createImageBitmap = undefined; // GLB içindeki dokular <img> ile yüklensin (güvenlik politikası blob fetch'ine izin vermeyebilir)
@@ -20,7 +20,7 @@ const basisQ = (dir, nrm) => { // dir -> x, nrm -> z (dikleştirilir)
 };
 
 export const AVATARLAR = {
-  erkek1: { ten: '#a06b4d', cins: 'e', lum: { body: [.43, 1], head: [1, .13] }, ad: { tr: 'Uzun gömlek ve takke', en: 'Long shirt and cap' }, renk: { ana: '#e9e4d8', ikinci: '#cdbb93' }, ikinciAd: { tr: 'Takke', en: 'Cap' } },
+  erkek1: { ten: '#a06b4d', cins: 'e', lum: { body: [.43, 1], head: [1, .13] }, ad: { tr: 'Uzun gömlek ve takke', en: 'Long shirt and cap' }, renk: { ana: '#e9e4d8', ikinci: '#fbf9f2' }, ikinciAd: { tr: 'Takke', en: 'Cap' } },
   erkek2: { ten: '#ce9a83', cins: 'e', lum: { body: [.28, .0055], head: [1, 1] }, ad: { tr: 'Kazak ve pantolon', en: 'Sweater and trousers' }, renk: { ana: '#b9a78c', ikinci: '#2c2a28' }, ikinciAd: { tr: 'Pantolon', en: 'Trousers' } },
   kiz: { ten: '#cb8f68', cins: 'k', cocuk: 1, olcek: .69, lum: { body: [.063, 1], head: [1, .034] }, ad: { tr: 'Kız çocuk', en: 'Girl' }, renk: { ana: '#e8b0c3', ikinci: '#fff3e6' }, ikinciAd: { tr: 'Başörtüsü', en: 'Headscarf' } },
   oglan: { ten: '#cd9983', cins: 'e', cocuk: 1, olcek: .69, lum: { body: [.099, .139], head: [1, .66] }, ad: { tr: 'Erkek çocuk', en: 'Boy' }, renk: { ana: '#86b9d8', ikinci: '#ffffff' }, ikinciAd: { tr: 'Takke', en: 'Cap' } },
@@ -204,16 +204,17 @@ export class Karakter {
     if (g._P) this.P = g._P; else { this.P = g._P = pozlar(this.kadin, this.d); if (this.cocuk && !this.kadin) for (const e of [this.P.tekbir.lh]) { e.p = [.16, -.045, .075]; } this.yolKur(this.b, this.b); this.t = 1; this.uydur(); }
     this.yolKur(this.b, this.b); this.t = 1;
     this.renk(this.renkler?.ana || this.bilgi.renk.ana, this.renkler?.ikinci || this.bilgi.renk.ikinci);
-    if (id === 'oglan') { this.tk = g._tk ||= takkeYap(sk, this.R); this.grup.add(this.tk); } else this.tk = null;
-    this.takke(this.tkAd || 'yildiz'); this.abdest(this.abd);
+    if (id === 'oglan') { this.tk = g._tk ||= takkeYap(sk, this.m.find(m => m.material.name.split('.')[0] === 'head').geometry); this.grup.add(this.tk); } else this.tk = null;
+    this.abdest(this.abd);
     this.guncelle(0);
     return true;
   }
 
   // abdestte kolları sıva, ayakları çıplak göster
   sivama(l, r) { for (const n in this.uni) this.uni[n].uSiv.value.set(l, r); }
-  takke(ad) { this.tkAd = ad; const t = this.tk, v = this.id === 'oglan'; if (t) { t.visible = v && ad !== 'yok'; if (v && TAKKE[ad]) t.material.map = takkeYap.doku(ad); } for (const n in this.uni) if (n.startsWith('head')) this.uni[n].uTks.value = v ? 1 : 0; }
-  abdest(a) { this.abd = a; for (const n in this.uni) { const u = this.uni[n]; u.uAbd.value = a && n.startsWith('body') ? 1 : 0; ['L', 'R'].forEach((s, i) => { u.uE.value[i].copy(this.R['Bip01 ' + s + ' Forearm'].p); u.uW.value[i].copy(this.R['Bip01 ' + s + ' Hand'].p); }); } }
+  // beyaz küçük takke; abdestte baştan çıkar, altından saç görünür
+  takke(var_) { const o = this.id === 'oglan'; if (this.tk) this.tk.visible = o && var_; for (const n in this.uni) if (n.startsWith('head')) this.uni[n].uTks.value = o ? 1 : this.id === 'erkek1' ? (var_ ? 2 : 3) : 0; }
+  abdest(a) { this.abd = a; this.takke(!a); for (const n in this.uni) { const u = this.uni[n]; u.uAbd.value = a && n.startsWith('body') ? 1 : 0; ['L', 'R'].forEach((s, i) => { u.uE.value[i].copy(this.R['Bip01 ' + s + ' Forearm'].p); u.uW.value[i].copy(this.R['Bip01 ' + s + ' Hand'].p); }); } }
   malzeme(me) {
     const m = me.material; if (m._hazir) { m._u && (this.uni[m.name] = m._u); return; }
     m._hazir = 1; const nm = m.name.split('.')[0], L = this.bilgi.lum[nm] || [1, 1];
@@ -225,8 +226,13 @@ export class Karakter {
     this.uni[m.name] = u; m.name = nm;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u, RIM);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMod; varying vec2 vAb; varying vec3 vBd; uniform float uSis,uAbd; uniform vec2 uSiv; uniform vec3 uE[2],uW[2]; uniform sampler2D uMsk;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMod; varying vec2 vAb; varying vec3 vBd; uniform float uSis,uAbd,uTks; uniform vec2 uSiv; uniform vec3 uE[2],uW[2]; uniform sampler2D uMsk;')
+        .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+ float tkV=0.; vec3 tkP=position;
+ if(uTks>1.5 && texture2D(uMsk,uv).b>.35){ // yetişkin takkesi: 2 küçük ve yuvarlak, 3 çıkarılmış (saç kubbesi)
+   float ca=.9397,sa=.342; vec3 q=position-vec3(.002,1.735,.010); vec3 f=vec3(q.x, q.y*ca-q.z*sa, q.z*ca+q.y*sa); if(f.y>-.03){ float sc=uTks>2.5?1.:1.03; vec3 e=vec3(.0885,.074,.105), b=uTks>2.5?vec3(.0868,.046,.1012):vec3(.0912,.060,.106), n=normalize(vec3(f.x,max(f.y,0.),f.z)/e), y=n*b; if(f.y<=.002) y.y-=uTks>2.5?.006:.004; vec3 z=vec3(y.x, y.y*ca+y.z*sa, y.z*ca-y.y*sa); tkP=vec3(.002,1.735,.010)+z; tkV=1.; vec3 m=normalize(n/b); objectNormal=vec3(m.x, m.y*ca+m.z*sa, m.z*ca-m.y*sa); } }`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
+ if(tkV>.5) transformed=tkP;
  transformed += normal * uSis * step(.4, texture2D(uMsk, uv).b);
  vAb = vec2(-9.,1.); vBd = position;
  if(uAbd>.5){ // abdest: kollar dirsek üstüne sıvanır, ayaklar çıplak kalır
@@ -248,7 +254,7 @@ export class Karakter {
           vec3 c1=uAna*pow(clamp(lm/uLum.x,uLum.x<.02?.2:.05,1.8), uLum.x<.02?.35:.75), c2=uIki*pow(clamp(lm/uLum.y,uLum.y<.02?.25:.05,1.8), uLum.y<.02?.35:.75);
           diffuseColor.rgb=mix(diffuseColor.rgb,c1,gMask.r);
           diffuseColor.rgb=mix(diffuseColor.rgb,c2,gMask.b);
-          if(uAbd>.5){ tenM=max(smoothstep(-.01,.01,vAb.x)*max(step(.02,gMask.r),step(vAb.x,1.16)), 1.-smoothstep(.088,.092,vAb.y)); float par=0.; if(vAb.y<.06 && vBd.z>.085){ float q=abs(fract((abs(vBd.x)-.012)/.0165)-.5); par=smoothstep(.40,.5,q)*smoothstep(.085,.115,vBd.z); } diffuseColor.rgb=mix(diffuseColor.rgb,uTen*(1.-.45*par),tenM); if(vAb.x>-.34 && vAb.x<0.) diffuseColor.rgb*=.80+.2*smoothstep(.0,.5,abs(fract(vAb.x*8.8)-.5)*2.); gMask*=1.-tenM; } if(uTks>.5 && gMask.b>.5) discard;`)
+          if(uAbd>.5){ tenM=max(smoothstep(-.01,.01,vAb.x)*max(step(.02,gMask.r),step(vAb.x,1.16)), 1.-smoothstep(.088,.092,vAb.y)); float par=0.; if(vAb.y<.06 && vBd.z>.085){ float q=abs(fract((abs(vBd.x)-.012)/.0165)-.5); par=smoothstep(.40,.5,q)*smoothstep(.085,.115,vBd.z); } diffuseColor.rgb=mix(diffuseColor.rgb,uTen*(1.-.45*par),tenM); if(vAb.x>-.34 && vAb.x<0.) diffuseColor.rgb*=.80+.2*smoothstep(.0,.5,abs(fract(vAb.x*8.8)-.5)*2.); gMask*=1.-tenM; } if(uTks>.5 && uTks<1.5 && gMask.b>.5) discard; if(uTks>2.5 && gMask.b>.35){ diffuseColor.rgb=texture2D(map,vec2(.12+.06*sin(vBd.x*40.),.24+.6*(vBd.z+.1))).rgb*.75; gMask*=0.; }`)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(mix(normal,nonPerturbedNormal,tenM));')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = 0.;')
         .replace('#include <opaque_fragment>', `
@@ -261,7 +267,7 @@ export class Karakter {
           }
           #include <opaque_fragment>`);
     };
-    m.customProgramCacheKey = () => 'krk'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'krk2'; m.needsUpdate = true;
   }
 
   renk(ana, ikinci) {
@@ -393,7 +399,7 @@ export class Karakter {
       if (nm.endsWith('BlinkTop')) pos[nm].add(V(0, -.0105 * kapak, .0006).applyQuaternion(q));
     }
     this.kafa = pos[n('Head')].clone().add(V(0, .07, .03).applyQuaternion(hq)); this.kafaQ = hq; this.pos = pos;
-    if (this.tk) this.tk.visible = this.tkAd !== 'yok' && !this.basGizle;
+    if (this.tk) this.tk.visible = this.id === 'oglan' && !this.abd && !this.basGizle;
     for (const me of this.m) { me.material._u.uKafa.value.copy(this.kafa); me.material._u.uBas.value = this.basGizle; }
     // kemik matrisleri
     this.kok.updateWorldMatrix(true, false); this.grup.updateMatrix(); this.grup.matrixWorld.multiplyMatrices(this.kok.matrixWorld, this.grup.matrix);

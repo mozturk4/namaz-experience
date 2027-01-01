@@ -1,66 +1,21 @@
-// Görsel efektler: hacimsel sis ve ışık, düzlemsel yansıma, parçacıklar.
+// Görsel efektler: düzlemsel yansıma, parçacıklar.
 import * as THREE from 'three';
-import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { G, YU } from './ortam.js';
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const V = (x, y, z) => new THREE.Vector3(x, y, z), TMP = new THREE.Color();
 
-// Güneşin gölge haritasından "bu nokta ışık alıyor mu" sorusu; sis ve tozlar birlikte kullanır
+// Güneşin gölge haritasından "bu nokta ışık alıyor mu" sorusu; tozlar kullanır
 const GOLGE = `uniform sampler2D tGolge; uniform mat4 uGM; uniform float uGVar,uDis;
 #include <packing>
 float isikta(vec3 p){ if(uGVar<.5) return uDis; vec4 q=uGM*vec4(p,1.); vec3 c=q.xyz/q.w; if(c.x<.002||c.x>.998||c.y<.002||c.y>.998||c.z>1.) return uDis; return step(c.z-.0012,unpackRGBAToDepth(texture2D(tGolge,c.xy))); }`;
 const golgeU = () => ({ tGolge: { value: null }, uGM: { value: new THREE.Matrix4() }, uGVar: { value: 0 }, uDis: { value: 0 } });
 const golgeYaz = (u, ort) => { const s = ort.gunes.shadow, v = !!s.map && ort.gunes.intensity > .01; u.uGVar.value = v ? 1 : 0; u.tGolge.value = v ? s.map.texture : null; u.uGM.value.copy(s.matrix); u.uDis.value = ort.o?.tur === 'doga' ? .75 : 0; };
 
-// ---- hacimsel sis ve ışık: kameradan her piksele yürüyüp sisin aldığı ışığı toplar
-class SisPass extends Pass {
-  constructor(h) { super(); this.h = h; this.needsSwap = false; }
-  render(r, yaz, oku) {
-    const h = this.h, u = h.u, c = h.cam, o = h.ort; h.derin = oku.depthTexture; u.tD.value = h.derin; u.uIP.value.copy(c.projectionMatrixInverse); u.uCW.value.copy(c.matrixWorld); u.uC.value.copy(c.position); golgeYaz(u, o);
-    const a = r.autoClear; r.setRenderTarget(h.rt); r.autoClear = false; r.clear(); h.fs.material = h.m; h.fs.render(r); r.autoClear = a;
-  }
-  setSize(w, h) { const k = this.h.oran; this.h.rt.setSize(Math.max(2, w * k | 0), Math.max(2, h * k | 0)); this.h.b.uP.value.set(1 / this.h.rt.width, 1 / this.h.rt.height); }
-}
-class SisBirlestir extends Pass {
-  constructor(h) { super(); this.h = h; }
-  render(r, yaz, oku) { const h = this.h, b = h.b; b.tA.value = oku.texture; b.tS.value = h.rt.texture; b.tD.value = h.derin; b.uN.value = h.cam.near; b.uF.value = h.cam.far; r.setRenderTarget(this.renderToScreen ? null : yaz); h.fs.material = h.bm; h.fs.render(r); }
-}
-export class Hacim {
-  constructor(cam, ort, q) {
-    this.cam = cam; this.ort = ort; this.oran = q > 1 ? .5 : .34; this.fs = new FullScreenQuad(); this.rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false });
-    const u = this.u = { ...golgeU(), tD: { value: null }, uIP: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uC: { value: V(0, 0, 0) }, uSd: { value: V(0, 1, 0) }, uSr: { value: new THREE.Color() }, uOr: { value: new THREE.Color() }, uYog: { value: .02 }, uDus: { value: .2 }, uMax: { value: 20 }, uZaman: G.uZaman, uGr: { value: .5 }, uOlc: { value: 1 } };
-    const tam = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
-    this.m = new THREE.ShaderMaterial({ uniforms: u, defines: { ADIM: q > 1 ? 30 : 15 }, depthTest: false, depthWrite: false, vertexShader: tam, fragmentShader: `varying vec2 vUv; uniform sampler2D tD; uniform mat4 uIP,uCW; uniform vec3 uC,uSd,uSr,uOr; uniform float uYog,uDus,uMax,uZaman,uGr,uOlc;
-${GOLGE}
-float h3(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-float n3(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
-void main(){
-  float z=texture2D(tD,vUv).r; vec4 p=uIP*vec4(vUv*2.-1.,z*2.-1.,1.); vec3 w=(uCW*vec4(p.xyz/p.w,1.)).xyz, d=w-uC; float L=length(d); d/=L; L=min(L,uMax);
-  float ig=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))), dx=L/float(ADIM), T=1.; vec3 S=vec3(0.);
-  float ct=dot(d,uSd), g=uGr, faz=.0796*(1.-g*g)/pow(max(1.+g*g-2.*g*ct,.02),1.5)+.03;
-  for(int i=0;i<ADIM;i++){ vec3 q=uC+d*(float(i)+ig)*dx; vec3 k=q*uOlc+vec3(uZaman*.05,-uZaman*.012,uZaman*.035); float yo=uYog*exp(-max(q.y,0.)*uDus)*(.35+1.3*mix(n3(k),n3(k*2.7+4.),.35)); float e=yo*dx; S+=T*e*(uSr*faz*isikta(q)+uOr); T*=exp(-e); }
-  gl_FragColor=vec4(S,T); }` });
-    const b = this.b = { tA: { value: null }, tS: { value: null }, tD: { value: null }, uP: { value: new THREE.Vector2() }, uN: { value: .1 }, uF: { value: 100 } };
-    this.bm = new THREE.ShaderMaterial({ uniforms: b, depthTest: false, depthWrite: false, vertexShader: tam, fragmentShader: `varying vec2 vUv; uniform sampler2D tA,tS,tD; uniform vec2 uP; uniform float uN,uF;
-float dz(vec2 u){ float z=texture2D(tD,u).r; return uN*uF/(uF-z*(uF-uN)); }
-void main(){ float z0=dz(vUv), ag=0.; vec4 s=vec4(0.); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 u=vUv+vec2(float(x),float(y))*uP; float w=exp(-abs(dz(u)-z0)/(z0*.06+.02))*(x==0&&y==0?1.:.7)+1e-4; s+=texture2D(tS,u)*w; ag+=w; } s/=ag; vec4 c=texture2D(tA,vUv); gl_FragColor=vec4(c.rgb*s.a+s.rgb,c.a); }` });
-    this.sis = new SisPass(this); this.birles = new SisBirlestir(this);
-  }
-  guncelle() { // ortama ve saate göre sisin yoğunluğu ve rengi
-    const o = this.ort, u = this.u, id = o.id, t = o.o.tur, s = o.gunes, kiz = o.kiz || 0; u.uSd.value.copy(t === 'doga' ? s.position : o.sd).normalize(); u.uSr.value.copy(s.color).multiplyScalar(s.intensity);
-    if (t === 'cami') { u.uYog.value = .021; u.uDus.value = .03; u.uMax.value = 62; u.uOlc.value = .16; u.uGr.value = .52; u.uSr.value.multiplyScalar(2.6); u.uOr.value.copy(G.uGun.value).multiplyScalar(.028).add(TMP.copy(G.uLamba.value).multiplyScalar(.05)); }
-    else if (t === 'ev') { u.uYog.value = .05; u.uDus.value = .05; u.uMax.value = 12; u.uOlc.value = .9; u.uGr.value = .45; u.uSr.value.multiplyScalar(1.5); u.uOr.value.copy(G.uGun.value).multiplyScalar(.010).add(TMP.copy(G.uLamba.value).multiplyScalar(.018)); }
-    else { const a = id === 'sadirvan'; u.uYog.value = a ? .010 : ({ orman: .017, nehir: .011, cayir: .007, dag: .0018 }[id] || .008) * (1 + kiz * .8 + o.gece * .4); u.uDus.value = a ? .12 : { orman: .16, nehir: .55, cayir: .5, dag: .22 }[id] || .3; u.uMax.value = a ? 50 : 70; u.uOlc.value = a ? .2 : .22; u.uGr.value = .62; u.uSr.value.multiplyScalar(id === 'orman' ? 2.4 : 1.2); const f = this.ort.scene.fog; u.uOr.value.copy(f ? f.color : TMP.set(0, 0, 0)).multiplyScalar(a ? .45 : .62); }
-  }
-  dispose() { this.rt.dispose(); this.m.dispose(); this.bm.dispose(); this.fs.dispose(); }
-}
-const TMP = new THREE.Color();
-
 // ---- düzlemsel yansıma: sahne zeminin altından aynalanmış bir kamerayla çizilir, pürüze göre bulanıklaşır
 const bos = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); bos.needsUpdate = true;
 export class Yansima {
   constructor(q) { this.oran = q > 1 ? .6 : .4; this.rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, samples: q > 1 ? 2 : 0 }); this.c = new THREE.PerspectiveCamera(); this.pl = new THREE.Plane(); this.q4 = new THREE.Vector4(); YU.uYa.value = bos; YU.uYk.value = 0; }
   boy(w, h) { this.rt.setSize(Math.max(2, w * this.oran | 0), Math.max(2, h * this.oran | 0)); }
-  duzlem(ort) { const i = ort.id; return ort.o.tur === 'ev' || i === 'sadirvan' ? .002 : i === 'nehir' ? -.52 : null; }
+  duzlem(ort) { const i = ort.id; return ort.o.tur === 'ev' || i === 'sadirvan' || i === 'kabe' ? .002 : i === 'nehir' ? -.52 : null; }
   ciz(r, sc, cam, ort) {
     const y = this.duzlem(ort); YU.uYk.value = 0; YU.uYa.value = bos; if (y === null || cam.position.y < y + .02) return; const c = this.c;
     // y=düzlem etrafında aynalama; sağ-sol çevrimi için görüntü x'te ters döner
@@ -117,7 +72,7 @@ void main(){ vec2 c=gl_PointCoord*2.-1.; float a; vec3 r=uRo+uR*vI;
   kur(ort) { // ortama uygun parçacıklar
     for (const p of this.l) { p.geometry.dispose(); p.material.dispose(); } this.g.clear(); this.l = []; const k = [.35, .7, 1.2][this.q], n = x => Math.round(x * k), t = ort.o.tur, id = ort.id;
     if (t === 'ev') this.yap('toz', n(700), V(7, 2.9, 7), .0035); else if (t === 'cami') this.yap('toz', n(1500), V(26, 11, 26), .008);
-    else { if (id === 'orman') this.yap('yaprak', n(120), V(24, 9, 24), .055); if (id === 'dag') this.yap('kar', n(1100), V(24, 9, 24), .013); if (id !== 'dag') this.yap('polen', n(500), V(18, 4.5, 18), .008); if (id !== 'sadirvan' && id !== 'dag') this.yap('ates', n(150), V(22, 2.2, 22), .05); }
+    else { if (id === 'orman') this.yap('yaprak', n(120), V(24, 9, 24), .055); if (id === 'dag') this.yap('kar', n(1100), V(24, 9, 24), .013); if (id !== 'dag' && id !== 'kabe') this.yap('polen', n(500), V(18, 4.5, 18), .008); if (id !== 'sadirvan' && id !== 'dag' && id !== 'kabe') this.yap('ates', n(150), V(22, 2.2, 22), .05); }
   }
   guncelle(ort, cam, H) {
     const s = ort.gunes, doga = ort.o.tur === 'doga'; for (const p of this.l) { const u = p.material.uniforms, t = p.userData.t; golgeYaz(u, ort); u.uEk.value = H / (2 * Math.tan(cam.fov * Math.PI / 360)); u.uR.value.copy(s.color).multiplyScalar(s.intensity * (doga ? .30 : .5)); const fg = ort.scene.fog; u.uRo.value.copy(doga && fg ? fg.color : G.uGun.value).multiplyScalar(t === 'kar' ? .9 : doga ? .35 : .03); if (!doga) u.uRo.value.add(TMP.copy(G.uLamba.value).multiplyScalar(.07));
