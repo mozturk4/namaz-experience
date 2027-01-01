@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { modelYukle } from './model.js';
+import { RIM } from './ortam.js';
 import { takkeYap, TAKKE } from './takke.js';
 import { POZAYAR } from './pozayar.js';
 
@@ -223,7 +224,7 @@ export class Karakter {
     const u = m._u = { uAna: { value: new THREE.Color() }, uIki: { value: new THREE.Color() }, uLum: { value: new THREE.Vector2(...L) }, uBas: { value: 0 }, uKafa: { value: V(0, 9, 0) }, uKis: { value: nm === 'head' ? 1 : .55 }, uSis: { value: this.id === 'kadin1' ? .012 : 0 }, uMsk: { value: m.roughnessMap }, uTen: { value: new THREE.Color(this.bilgi.ten) }, uAbd: { value: 0 }, uSiv: { value: new THREE.Vector2(1, 1) }, uTks: { value: 0 }, uE: { value: [V(9, 9, 9), V(9, 9, 9)] }, uW: { value: [V(8, 9, 9), V(8, 9, 9)] } };
     this.uni[m.name] = u; m.name = nm;
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, u);
+      Object.assign(s.uniforms, u, RIM);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMod; varying vec2 vAb; varying vec3 vBd; uniform float uSis,uAbd; uniform vec2 uSiv; uniform vec3 uE[2],uW[2]; uniform sampler2D uMsk;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
  transformed += normal * uSis * step(.4, texture2D(uMsk, uv).b);
@@ -238,7 +239,7 @@ export class Karakter {
           { float yy=transformed.y; transformed.y = yy<.012 ? .012*exp((yy-.012)/.03) + .001*sin(transformed.x*90.) : yy; } vMod=transformed;`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 vMod; varying vec2 vAb; varying vec3 vBd; uniform vec3 uTen; uniform float uAbd,uTks; float tenM=0.; uniform vec3 uAna,uIki,uKafa; uniform vec2 uLum; uniform float uBas,uKis;
-        vec3 gMask;`)
+        uniform vec3 uRimC,uRimD; vec3 gMask;`)
         .replace('#include <map_fragment>', `
           if(uBas>.5 && distance(vMod,uKafa)<.29) discard;
           #include <map_fragment>
@@ -255,6 +256,8 @@ export class Karakter {
             float cl=clamp(gMask.r+gMask.b,0.,1.); if(!gl_FrontFacing) outgoingLight+=reflectedLight.indirectDiffuse*2.2; vec3 vd=normalize(vViewPosition); float fr=pow(1.-clamp(dot(normal,vd),0.,1.),3.);
             outgoingLight += cl*fr*diffuseColor.rgb*.35*(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse)/max(diffuseColor.rgb,vec3(.05));
             outgoingLight += (1.-cl)*uKis*vec3(.05,.014,.008)*(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse)*(1.-fr);
+            // kenar ışığı: arkadan ve üstten gelen ışık silueti ayırır
+            vec3 rd=normalize((viewMatrix*vec4(uRimD,0.)).xyz); outgoingLight += uRimC*pow(1.-clamp(dot(normal,vd),0.,1.),2.8)*smoothstep(-.3,.5,dot(normal,rd))*(.25+.9*diffuseColor.rgb)*1.9;
           }
           #include <opaque_fragment>`);
     };

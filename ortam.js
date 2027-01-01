@@ -35,22 +35,33 @@ const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = 
 
 export const G = { uGun: { value: new THREE.Color(1, 1, 1) }, uLamba: { value: new THREE.Color(1, .7, .4) }, uZaman: { value: 0 } }; // ortak ışık
 
+// yansıma: aynalanmış görüntü + prosedürel pürüz; malzemenin kendi PBR yansıma hesabına girer
+export const YU = { uYa: { value: null }, uYk: { value: 0 }, uYM: { value: new THREE.Matrix4() } };
+export const RIM = { uRimC: { value: new THREE.Color(0, 0, 0) }, uRimD: { value: new THREE.Vector3(0, 1, 0) } }; // karakter kenar ışığı
+const YF = `uniform sampler2D uYa; uniform float uYk; uniform mat4 uYM;
+float yh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float yn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(yh(i),yh(i+vec2(1,0)),f.x),mix(yh(i+vec2(0,1)),yh(i+vec2(1,1)),f.x),f.y);}`;
+const yansiKod = (dal) => `
+  #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+   if(uYk>.5){ vec3 yw=(inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz, yN=inverseTransformDirection(geometryNormal,viewMatrix); vec4 yq=uYM*vec4(yw,1.); float lek=yn(yw.xz*2.3)*.6+yn(yw.xz*9.)*.4; vec2 yu=yq.xy/yq.w+yN.xz*vec2(-1.,1.)*${dal}; float ic=step(0.,yq.w)*smoothstep(0.,.03,yu.x)*smoothstep(1.,.97,yu.x)*smoothstep(0.,.03,yu.y)*smoothstep(1.,.97,yu.y); vec3 yr=min(textureLod(uYa,yu,clamp(material.roughness*7.*(.65+.7*lek),0.,6.)).rgb,vec3(6.)); radiance=mix(radiance,yr,ic); }
+  #endif`;
+export function yansit(m, dal = '.04') { m.userData._yan = dal; const e = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { e?.call(m, s, r); Object.assign(s.uniforms, YU); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + YF).replace(s.fragmentShader.includes('#include <lights_fragment_maps>') ? '#include <lights_fragment_maps>' : '/*YANSI*/', x => x + yansiKod(dal)); }; const k = m.customProgramCacheKey.bind(m), a = m.onBeforeCompile; m.customProgramCacheKey = () => k() + 'yan' + dal; return m; }
+
 function malz(ad, v) { // malzeme sözlüğü; uv'ler metre ölçekli
   const S = (o) => new THREE.MeshStandardMaterial({ metalness: 0, roughness: .8, ...o });
   const kemerT = () => { const t = cv(256, 64, (g, w, h) => { const [a, b] = v === 1 ? ['#9c4f3f', '#d9ceb6'] : ['#3d5f94', '#ded8c8']; g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; g.fillRect(w / 2, 0, w / 2, h); g.fillStyle = 'rgba(50,40,30,.5)'; g.fillRect(0, 0, 2, h); g.fillRect(w / 2, 0, 2, h); }); t.repeat.set(1 / 1.5, 1); return t; };
   const D = {
     hali: () => S({ color: v === 1 ? '#b0a49a' : '#c2b6b4', map: doku('hali' + v, [1 / 1.4, 1 / 1.28]), roughness: 1, ...nr('hav_n', 3, .9), _k: 1 }),
-    kubbe: () => S({ map: doku('kubbe' + v), roughness: .85 }), kalem: () => S({ map: doku('kalem' + v, 1 / 2.8), roughness: .88, ...nr('siva_n', .4, .4) }),
+    kubbe: () => S({ map: doku('kubbe' + v), ...nr('siva_n', 14, .35), roughness: .85 }), kalem: () => S({ map: doku('kalem' + v, 1 / 2.8), roughness: .88, ...nr('siva_n', .4, .4) }),
     tas: () => S({ map: doku('tas', 1 / 4), ...nr('tas_n', 1 / 4, .8), roughness: .9 }), siva: () => S({ map: doku('siva', 1 / 3), ...nr('siva_n', 1 / 2, .35), roughness: .92 }),
-    mermer: () => S({ map: doku('mermer', 1 / 2.5), roughness: .34 }), porfir: () => S({ map: doku('porfir', [1 / 1.7, 1 / 3.4]), roughness: .24 }), cini: () => S({ map: doku('cini', 1 / 1.3), roughness: .2 }),
+    mermer: () => S({ map: doku('mermer', 1 / 2.5), ...nr('siva_n', .8, .10), roughness: .30 }), porfir: () => S({ map: doku('porfir', [1 / 1.7, 1 / 3.4]), roughness: .24 }), cini: () => S({ map: doku('cini', 1 / 1.3), roughness: .2 }),
     kemer: () => S({ map: kemerT(), ...nr('siva_n', .5, .6), roughness: .85 }), hatserit: () => S({ map: doku('hat' + v), roughness: .6, side: 2 }), hat3: () => S({ map: doku('hat3'), roughness: .5 }), levha: () => S({ map: doku('levha'), roughness: .45 }),
     altin: () => S({ color: '#d3a548', metalness: 1, roughness: .32 }), pirinc: () => S({ color: '#c79a4c', metalness: 1, roughness: .26 }), bakir: () => S({ color: '#b8683f', metalness: 1, roughness: .33 }), demir: () => S({ color: '#24211e', metalness: .7, roughness: .5 }), kursun: () => S({ color: '#3f6a5a', metalness: .2, roughness: .5 }),
     oyma: () => S({ map: doku('mermer', 1 / 2.5), ...nr('kunde2_n', 1 / 1.1, 1.8), roughness: .45 }), kadife: () => S({ color: '#174a33', ...nr('kumas_n', 6, .5), side: 2, roughness: .95, _k: 1 }),
     kunde1: () => S({ map: doku('kunde1', 1 / .9), ...nr('kunde1_n', 1 / .9, 1), roughness: .5 }), kunde2: () => S({ map: doku('kunde2', 1 / 1.2), ...nr('kunde2_n', 1 / 1.2, 1.2), roughness: .5 }),
-    mum: () => S({ color: '#efe6cf', roughness: .5 }), kagit: () => S({ color: '#ece2c8', side: 2, roughness: .9 }), deri: () => S({ color: '#4d2a1c', roughness: .55 }),
-    kandil: () => new THREE.MeshStandardMaterial({ color: '#dfe9e6', roughness: .08, transparent: true, opacity: .32, depthWrite: false }), alev: () => new THREE.MeshBasicMaterial({ color: '#ffb55c', _al: 1 }),
-    parke: () => S({ map: doku('parke', 1 / 1.5), ...nr('parke_n', 1 / 1.5, .5), roughness: .42 }), doseme: () => S({ map: doku('parke', 1 / 2.2), color: '#a48a78', ...nr('parke_n', 1 / 2.2, .9), roughness: .55 }), ahsap: () => S({ map: doku('ahsap', 1 / 1.1), color: v === 'ev1' ? '#ffffff' : '#d8c4b2', roughness: .5 }),
-    tavan: () => S({ map: doku('tavan', 1 / 2.2), ...nr('tavan_n', 1 / 2.2, 1.4), roughness: .6 }), boya: () => S({ color: '#e9e4da', roughness: .5 }),
+    mum: () => S({ color: '#efe6cf', roughness: .5 }), kagit: () => S({ color: '#ece2c8', side: 2, roughness: .9 }), deri: () => S({ color: '#4d2a1c', ...nr('kumas_n', 9, .35), roughness: .5 }),
+    kandil: () => new THREE.MeshStandardMaterial({ color: '#dfe9e6', roughness: .08, transparent: true, opacity: .32, depthWrite: false, emissive: '#ff9d4a', _lam: .55 }), alev: () => new THREE.MeshBasicMaterial({ color: '#ffb55c', _al: 1 }),
+    parke: () => S({ map: doku('parke', 1 / 1.5), ...nr('parke_n', 1 / 1.5, .5), roughness: .30 }), doseme: () => S({ map: doku('parke', 1 / 2.2), color: '#a48a78', ...nr('parke_n', 1 / 2.2, .9), roughness: .42 }), ahsap: () => S({ map: doku('ahsap', 1 / 1.1), color: v === 'ev1' ? '#ffffff' : '#d8c4b2', roughness: .5 }),
+    tavan: () => S({ map: doku('tavan', 1 / 2.2), ...nr('tavan_n', 1 / 2.2, 1.4), roughness: .6 }), boya: () => S({ color: '#e9e4da', ...nr('siva_n', 1, .12), roughness: .5 }),
     koltuk: () => S({ color: '#8d9385', ...nr('kumas_n', 5, .8), roughness: .95, _k: 1 }), sedir: () => S({ color: '#6d1f22', ...nr('kumas_n', 5, .8), roughness: .95, _k: 1 }), sedir2: () => S({ map: doku('kilim1', 1 / .9), ...nr('kumas_n', 5, .8), roughness: .95, _k: 1 }),
     kirlent: () => S({ map: doku('kilim1', 1 / .55), ...nr('kumas_n', 6, .8), roughness: .95, _k: 1 }), kirlent2: () => S({ map: doku('kilim2', 1 / .6), ...nr('kumas_n', 6, .8), roughness: .95, _k: 1 }), hali3: () => S({ map: doku('kilim2', [1.5, 1]), ...nr('hav_n', 5, 1), roughness: 1, _k: 1 }), kilim: () => S({ color: '#b8a99c', map: doku('kilim1', [.75, 1]), ...nr('hav_n', 6, .8), roughness: 1, _k: 1 }),
     cduvar: () => S({ map: doku('cduvar'), roughness: .9, ...nr('siva_n', 3, .25) }), cduz: () => S({ color: '#bfe3f3', roughness: .9, ...nr('siva_n', .5, .3) }), cadir: () => S({ map: doku('cadir'), side: 2, roughness: .95, _k: 1, ...nr('kumas_n', [8, 6], .5) }), gokhali: () => S({ map: doku('gokhali'), roughness: 1, _k: 1, ...nr('hav_n', 6, .9) }),
@@ -82,7 +93,8 @@ function haritali(m, gun, lam) { // iki kanallı ışık haritası: gün + kandi
         #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
           iblIrradiance = vec3(0.); float yer = clamp(dot(lmI,vec3(.33))*1.6,0.,1.);
           radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness )*yer;
-        #endif`)
+        #endif
+        /*YANSI*/`)
       .replace('#include <opaque_fragment>', m.userData._k ? `{ float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.5); outgoingLight += fr*diffuseColor.rgb*.5*(lmI+reflectedLight.directDiffuse); }\n#include <opaque_fragment>` : '#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'lm' + (m.userData._k || 0);
@@ -107,7 +119,7 @@ export class Ortam {
       g = this.onbellek[o.glb]; if (!g) {
         const [m, p] = await Promise.all([yuk(kok + o.glb + '.gltf.json', ilerleme), fetch(kok + o.glb + '.json').then(r => r.json())]); const lm = ['day', 'lamp'].map(k => { const t = tl.load(kok + o.glb + '_' + k + '.webp', () => { t._ok = 1; }); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return tc[o.glb + k] = t; });
         g = new THREE.Group(); const v = o.tur === 'cami' ? o.v : o.glb, mc = {}; const al = []; m.scene.traverse(x => { if (x.isMesh) al.push(x); });
-        for (const x of al) { const ad = x.material.name; const mt = mc[ad] ||= malz(ad, v); if (x.geometry.attributes.uv1 && !mt._h && mt.isMeshStandardMaterial) { mt._h = 1; haritali(mt, lm[0], lm[1]); } x.material = mt; x.updateWorldMatrix(true, false); const w = x.matrixWorld.clone(); g.add(x); x.matrix.copy(w); x.matrix.decompose(x.position, x.quaternion, x.scale); x.receiveShadow = true; x.castShadow = !/kandil|alev|tul|demir|vitray|sade|dis|camlik|ampul/.test(ad); x.frustumCulled = false; if (mt.transparent) x.renderOrder = 2; }
+        for (const x of al) { const ad = x.material.name; const mt = mc[ad] ||= malz(ad, v); if (x.geometry.attributes.uv1 && !mt._h && mt.isMeshStandardMaterial) { mt._h = 1; haritali(mt, lm[0], lm[1]); if (/^(parke|doseme)$/.test(ad)) yansit(mt); } x.material = mt; x.updateWorldMatrix(true, false); const w = x.matrixWorld.clone(); g.add(x); x.matrix.copy(w); x.matrix.decompose(x.position, x.quaternion, x.scale); x.receiveShadow = true; x.castShadow = !/kandil|alev|tul|demir|vitray|sade|dis|camlik|ampul/.test(ad); x.frustumCulled = false; if (mt.transparent) x.renderOrder = 2; }
         g.userData = { mc, pen: p }; this.onbellek[o.glb] = g;
       }
     }
@@ -130,7 +142,7 @@ export class Ortam {
   saatAyarla(t) { // gerçek kıble yönüne göre güneş (İstanbul, kıble ~151°)
     this.saat = t; const o = this.o; if (!o) return; const ic = o.tur !== 'doga';
     const alt = Math.sin((t - 6) / 12 * Math.PI) * 58, az = (90 + (t - 6) * 15 - 151) * Math.PI / 180, ar = alt * Math.PI / 180; const sd = new THREE.Vector3(Math.sin(az) * Math.cos(ar), Math.sin(ar), -Math.cos(az) * Math.cos(ar)); this.sd = sd;
-    const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }; const gun = sm(-9, 24, alt), kiz = Math.exp(-((alt - 3) ** 2) / 130), gece = 1 - sm(-10, 0, alt); this.gun = gun; this.gece = gece;
+    const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }; const gun = sm(-9, 24, alt), kiz = Math.exp(-((alt - 3) ** 2) / 130), gece = 1 - sm(-10, 0, alt); this.gun = gun; this.gece = gece; this.kiz = kiz;
     const C = (...a) => new THREE.Color(...a); const gRenk = C(1, .97, .92).lerp(C(1, .66, .42), kiz * .75).lerp(C(.35, .48, .85), gece * .9);
     const gGuc = .035 + gun * .965; const lGuc = o.tur === 'cami' ? (1.15 - gun * .62) : (1.05 - gun * .85);
     const cam = o.tur === 'cami'; G.uGun.value.copy(gRenk).multiplyScalar(gGuc * (cam ? 1.9 : 5.6)); G.uLamba.value.set(1, .75, .50).multiplyScalar(lGuc * (cam ? 1.7 : 1.9));
@@ -140,19 +152,20 @@ export class Ortam {
       const s = this.gunes; s.intensity = (alt > 1 ? 1 : 0) * (cam ? 7.5 : 8) * sm(0, 16, alt) + 0; s.color.copy(C(1, .93, .8).lerp(C(1, .55, .28), kiz)); const m = cam ? new THREE.Vector3(0, 8, 13) : new THREE.Vector3(1, 1, .8); s.target.position.copy(m); s.position.copy(m).addScaledVector(sd, 70); const c = s.shadow.camera, w = cam ? 40 : 7; c.left = -w; c.right = w; c.top = w; c.bottom = -w; c.near = 1; c.far = 140; c.updateProjectionMatrix(); s.shadow.bias = cam ? -.0016 : -.0006; s.shadow.normalBias = cam ? .16 : .02; s.shadow.radius = 2; s.shadow.autoUpdate = false; s.shadow.needsUpdate = true; s.castShadow = true;
       this.ana.color.copy(gRenk); this.ana.intensity = (cam ? 1.7 : 2.6) * gGuc + .15; this.ust.color.copy(gRenk.clone().multiplyScalar(gGuc)).add(C(1, .78, .56).multiplyScalar(lGuc * .7)); this.ust.intensity = cam ? 1.1 : .8 + .6 * gun; this.sari.intensity = lGuc * (cam ? .75 : .4); sc.background = C(0, 0, 0);
       // ışık huzmeleri
-      const P = [], U = [], I = []; if (alt > 6 && this.q > 0) for (const [x, y, z, nx, ny, nz, w, h] of this.g.userData.pen) { const d = sd.x * -nx + sd.z * -nz; if (d < .22) continue; const L = cam ? Math.min(26, (y + h / 2) / Math.max(.12, sd.y)) : Math.min(3.4, 1.2 * (y + h / 2) / Math.max(.2, sd.y)); const tx = -nz, tz = nx; for (const [ax, ay, az2] of [[tx * w / 2, 0, tz * w / 2], [0, h / 2, 0]]) { const n = P.length / 3; for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(x + ax * a - sd.x * L * b, y + ay * a - sd.y * L * b, z + az2 * a - sd.z * L * b); U.push((a + 1) / 2, 1 - b); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); } }
+      const P = [], U = [], I = []; if (alt > 6 && this.q > 0 && !this.hacimli) for (const [x, y, z, nx, ny, nz, w, h] of this.g.userData.pen) { const d = sd.x * -nx + sd.z * -nz; if (d < .22) continue; const L = cam ? Math.min(26, (y + h / 2) / Math.max(.12, sd.y)) : Math.min(3.4, 1.2 * (y + h / 2) / Math.max(.2, sd.y)); const tx = -nz, tz = nx; for (const [ax, ay, az2] of [[tx * w / 2, 0, tz * w / 2], [0, h / 2, 0]]) { const n = P.length / 3; for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(x + ax * a - sd.x * L * b, y + ay * a - sd.y * L * b, z + az2 * a - sd.z * L * b); U.push((a + 1) / 2, 1 - b); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); } }
       this.huz.geometry.dispose(); const g = this.huz.geometry = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.length ? P : [0, 0, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U.length ? U : [0, 0], 2)); g.setIndex(I); this.huzM.color.copy(s.color).multiplyScalar(cam ? .075 : .05);
     } else {
       const s = this.gunes; const ay = alt < -4; const yon = ay ? new THREE.Vector3(-.45, .62, -.64) : sd.clone().setY(Math.max(.09, sd.y)).normalize(); s.color.copy(ay ? C(.5, .65, 1) : C(1, .95, .86).lerp(C(1, .5, .22), kiz)); s.intensity = ay ? .55 : 4.6 * sm(-5, 14, alt) + .12; s.target.position.set(0, 0, 0); s.position.copy(yon).multiplyScalar(60); const c = s.shadow.camera, w = 15; c.left = -w; c.right = w; c.top = w; c.bottom = -w; c.near = 1; c.far = 130; c.updateProjectionMatrix(); s.shadow.bias = -.0005; s.shadow.normalBias = .02; s.shadow.radius = 3; s.shadow.autoUpdate = true;
       this.ana.intensity = 0; this.ust.color.copy(gRenk); this.ust.intensity = .35 * gGuc + .02; this.sari.intensity = gece * .22;
       this.g.userData.gok({ sd, alt, gun, kiz, gece, yon }, sc);
     }
-    this.pozlama = (ic ? 1 + (1 - gun) * (cam ? .35 : .1) : 1.05 + (1 - gun) * 1.0) * (this.id === 'konak' ? 2 : this.id === 'cocuk' ? 1.18 : 1); this.ana.visible = this.ana.intensity > 0; this.ana.castShadow = this.ana.visible;
+    RIM.uRimC.value.copy(gRenk).multiplyScalar(.10 + gun * (ic ? .55 : .75)).add(C(1, .62, .32).multiplyScalar(lGuc * (ic ? .32 : gece * .12)));
+    this.lg = G.uLamba.value.clone(); this.pozlama = (ic ? 1 + (1 - gun) * (cam ? .35 : .1) : 1.05 + (1 - gun) * 1.0) * (this.id === 'konak' ? 2 : this.id === 'cocuk' ? 1.08 : this.id === 'orman' ? 1.75 : 1); this.ana.visible = this.ana.intensity > 0; this.ana.castShadow = this.ana.visible;
     this.cevre();
   }
   cevre() { // sahnenin kendisinden ortam yansıması
     const gizle = this.gizlenecek || []; const e = gizle.map(x => x.visible); gizle.forEach(x => x.visible = false); const h = this.huz?.visible; if (this.huz) this.huz.visible = false; const f = this.r.toneMapping; this.scene.environment = null;
     this.rt?.dispose(); this.rt = this.pm.fromScene(this.scene, .015, .1, 1500, { position: new THREE.Vector3(0, 1.25, -.1) }); this.r.toneMapping = f; gizle.forEach((x, i) => x.visible = e[i]); if (this.huz) this.huz.visible = h; this.scene.environment = this.rt.texture; this.scene.environmentIntensity = this.o.tur === 'doga' ? .85 : 1.0;
   }
-  guncelle(dt) { G.uZaman.value += dt; this.doga?.userData.tik?.(dt); if (this._yenile) { this._yenile = 0; this.ac(this.id); } }
+  guncelle(dt) { G.uZaman.value += dt; if (this.lg && this.o?.tur === 'cami') { const z = G.uZaman.value; G.uLamba.value.copy(this.lg).multiplyScalar(1 + .025 * Math.sin(z * 7.3) * Math.sin(z * 2.1) + .018 * Math.sin(z * 13.7)); } this.doga?.userData.tik?.(dt); if (this._yenile) { this._yenile = 0; this.ac(this.id); } }
 }

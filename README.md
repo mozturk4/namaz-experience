@@ -5,6 +5,7 @@ Tarayıcıda çalışan 3D namaz öğrenme simülasyonu (Three.js). Uygulama Han
 - Dört mod: Öğren (altı ders, mini sınavlar), Abdest (cami avlusunda, şadırvanda oturarak, 15 adım), Kendin yap, Tam namaz
 - On ortam: iki Osmanlı camisi, dört ev sahnesi (biri renkli çocuk odası), dört doğa sahnesi
 - Kız ve erkek çocuk, erkek ve kadın karakterler; kıyafet ve seccade seçimi, serbest keşif
+- Görsel efektler: hacimsel sis ve ışık, düzlemsel yansıma, parçacıklar, kenar ışığı, bloom (Ayarlar, Grafik kalitesi: Orta ve Yüksek)
 - Çocuk karakter seçilince renkli arayüz, kıza ve erkeğe ayrı renkte oda, çocuk seccadeleri; erkek çocuk için takke seçimi
 - Sureler internet varken hafız tilavetiyle, dualar ve tesbihler karakterin yapay sesiyle dinlenir
 - Sure ve dua kütüphanesi, Türkçe ve İngilizce arayüz
