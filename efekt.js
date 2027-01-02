@@ -71,8 +71,7 @@ void main(){ vec2 c=gl_PointCoord*2.-1.; float a; vec3 r=uRo+uR*vI;
   }
   kur(ort) { // ortama uygun parçacıklar
     for (const p of this.l) { p.geometry.dispose(); p.material.dispose(); } this.g.clear(); this.l = []; const k = [.35, .7, 1.2][this.q], n = x => Math.round(x * k), t = ort.o.tur, id = ort.id;
-    if (t === 'ev') this.yap('toz', n(700), V(7, 2.9, 7), .0035); else if (t === 'cami') this.yap('toz', n(1500), V(26, 11, 26), .008);
-    else { if (id === 'orman') this.yap('yaprak', n(120), V(24, 9, 24), .055); if (id === 'dag') this.yap('kar', n(1100), V(24, 9, 24), .013); if (id !== 'dag' && id !== 'kabe') this.yap('polen', n(500), V(18, 4.5, 18), .008); if (id !== 'sadirvan' && id !== 'dag' && id !== 'kabe') this.yap('ates', n(150), V(22, 2.2, 22), .05); }
+    if (id === 'orman') this.yap('yaprak', n(70), V(24, 9, 24), .055);
   }
   guncelle(ort, cam, H) {
     const s = ort.gunes, doga = ort.o.tur === 'doga'; for (const p of this.l) { const u = p.material.uniforms, t = p.userData.t; golgeYaz(u, ort); u.uEk.value = H / (2 * Math.tan(cam.fov * Math.PI / 360)); u.uR.value.copy(s.color).multiplyScalar(s.intensity * (doga ? .30 : .5)); const fg = ort.scene.fog; u.uRo.value.copy(doga && fg ? fg.color : G.uGun.value).multiplyScalar(t === 'kar' ? .9 : doga ? .35 : .03); if (!doga) u.uRo.value.add(TMP.copy(G.uLamba.value).multiplyScalar(.07));
